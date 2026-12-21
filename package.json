@@ -1,0 +1,58 @@
+{
+  "name": "dm-tool-kit",
+  "version": "0.0.0",
+  "description": "A DM tool kit for running tabletop campaigns at the table: layered, clickable maps first.",
+  "scripts": {
+    "dev": "concurrently --names server,app --prefix-colors yellow,cyan \"tsx watch src/server/main.ts\" \"vite\"",
+    "build": "vite build",
+    "start": "tsx src/server/main.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:deps": "depcruise src",
+    "check:licenses": "tsx scripts/check-licenses.ts",
+    "graph": "tsx scripts/draw-dependency-graph.ts",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:deps && npm run check:licenses"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Janzsen-Olsen/dm-tool-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Janzsen-Olsen/dm-tool-kit/issues"
+  },
+  "homepage": "https://github.com/Janzsen-Olsen/dm-tool-kit#readme",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,30 @@
+# Runs every check on each pull request and on each change to main.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Dependency graph is up to date
+        run: |
+          npm run graph
+          git diff --exit-code docs/dependency-graph.md || {
+            echo "docs/dependency-graph.md is out of date. Run 'npm run graph' and commit it."
+            exit 1
+          }
+      - run: npm run build

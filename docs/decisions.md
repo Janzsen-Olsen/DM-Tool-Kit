@@ -1,0 +1,50 @@
+# Decision log
+
+Important choices, with a few lines on why, so nobody re-argues them or quietly undoes
+them. Add new entries at the bottom. To change a decision, add a new entry that says
+which one it replaces.
+
+## 1. One language: TypeScript (2026-12-18)
+
+Every part of the kit is written in TypeScript. One language means every helper can
+read every part, and the type checker catches breaks between parts automatically.
+
+## 2. Runs on the DM's computer, plain files, no accounts (2026-12-18)
+
+The app must work at a table with no internet. A small local server reads a campaign
+folder of plain files (images plus small JSON files). There is no database and no
+login. Backups are a folder copy.
+
+## 3. Stack for the map MVP (2026-12-18)
+
+React with Vite for the browser app, Fastify for the local server, Leaflet (image mode)
+for the map viewer and sharp for cutting large maps into tiles. All are widely used,
+free and permissively licensed. Leaflet and sharp are added in Step 1, when first needed.
+
+## 4. Formats are defined once, with zod (2026-12-21)
+
+Each file format lives in `src/shared` as a zod schema. The TypeScript type comes from
+the schema, so the type and the check can never disagree, and a bad file produces a
+readable message instead of a crash.
+
+## 5. Server and app meet only through `src/shared` (2026-12-21)
+
+Enforced by dependency-cruiser (`npm run check:deps`), so the rule holds even when
+nobody remembers it.
+
+## 6. The server runs TypeScript directly with tsx (2026-12-21)
+
+`npm start` runs the server source with tsx instead of compiling it first. One fewer
+build step, and the code that runs is the code you read. Revisit when packaging an
+installer.
+
+## 7. Licence policy (2026-12-21)
+
+Packages that ship inside the app must be MIT, ISC, Apache-2.0, BSD-2/3-Clause, 0BSD or
+BlueOak-1.0.0. Build and test tools, which never ship, may also be MPL-2.0, CC-BY-4.0
+or Python-2.0. Checked by `npm run check:licenses`.
+
+## 8. System fonts only (2026-12-21)
+
+The app uses fonts already on the computer, so it looks the same with no internet and
+ships no font files with their own licences.
