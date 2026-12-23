@@ -1,0 +1,19 @@
+# Installed packages
+node_modules/
+
+# Build output
+dist/
+
+# Test and tool output
+coverage/
+*.log
+
+# Editor and OS files
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local settings that may hold secrets
+.env
+.env.*
