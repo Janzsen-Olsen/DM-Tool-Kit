@@ -5,14 +5,47 @@
  * both sides agree. If a route changes, change it here first.
  */
 import type { Campaign } from './campaign';
+import type { MapFile } from './map';
 
 export const API_ROUTES = {
   /** Answers with the campaign from the open campaign folder. */
   campaign: '/api/campaign',
+  /**
+   * GET lists the campaign's maps. POST adds one: the picture is the request body and
+   * its name is in the address, as in `/api/maps?title=World`.
+   */
+  maps: '/api/maps',
+  /** Tile pictures live under here. Build a full address with `tileUrl`. */
+  tiles: '/api/tiles',
 } as const;
 
 /** The answer from `API_ROUTES.campaign` when the campaign loaded. */
 export type CampaignResponse = Campaign;
+
+/** The address of one map, ready to view. */
+export function mapUrl(id: string): string {
+  return `${API_ROUTES.maps}/${id}`;
+}
+
+/** The address of one tile. The viewer passes `{z}`, `{y}` and `{x}` and fills them in. */
+export function tileUrl(
+  mapId: string,
+  zoom: number | string,
+  row: number | string,
+  column: number | string,
+): string {
+  return `${API_ROUTES.tiles}/${mapId}/${zoom}/${row}/${column}.webp`;
+}
+
+/** The answer when listing maps. */
+export interface MapListResponse {
+  maps: MapFile[];
+  /** One sentence for each map file that could not be read. */
+  problems: string[];
+}
+
+/** The answer when opening one map, or after adding one. */
+export type MapResponse = MapFile;
 
 /** The answer from any route when something went wrong. */
 export interface ApiError {

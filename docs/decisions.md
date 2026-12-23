@@ -48,3 +48,18 @@ or Python-2.0. Checked by `npm run check:licenses`.
 
 The app uses fonts already on the computer, so it looks the same with no internet and
 ships no font files with their own licences.
+
+## 9. sharp's LGPL picture library is allowed (2026-12-23)
+
+sharp, chosen in decision 3, reads pictures with libvips, which is LGPL-3.0. That is not
+on decision 7's list. LGPL allows selling an app that uses the library, as long as the
+library stays a separate, replaceable file and its licence notice is included. sharp
+already ships it as a separate file. The licence check allows LGPL for sharp's own
+packages only. Before selling, include the notice and confirm this with a lawyer. Only
+`src/server/tile-maker.ts` uses sharp, so it can be swapped out.
+
+## 10. Pictures are uploaded as the plain request body (2026-12-23)
+
+The app sends a picture as the whole body of the request, not as a web form. The server
+can save it to disk as it arrives, no extra package is needed, and browsers stop other
+websites from sending files to the server this way.

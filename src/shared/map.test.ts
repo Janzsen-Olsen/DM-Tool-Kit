@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { fullSizeZoom, mapSchema } from './map';
+
+const validMap = {
+  formatVersion: 1,
+  id: 'world-1a2b3c',
+  title: 'World',
+  image: 'world-1a2b3c.png',
+  width: 8192,
+  height: 6144,
+};
+
+describe('mapSchema', () => {
+  it('accepts a complete map file', () => {
+    expect(mapSchema.parse(validMap)).toEqual(validMap);
+  });
+
+  it('refuses an id or image that could point outside the maps folder', () => {
+    expect(mapSchema.safeParse({ ...validMap, id: '../secrets' }).success).toBe(false);
+    expect(mapSchema.safeParse({ ...validMap, image: '../secrets.png' }).success).toBe(false);
+  });
+});
+
+describe('fullSizeZoom', () => {
+  it('is 0 for a map that fits in one tile', () => {
+    expect(fullSizeZoom({ width: 200, height: 256 })).toBe(0);
+  });
+
+  it('goes up one level each time the longest side doubles', () => {
+    expect(fullSizeZoom({ width: 257, height: 100 })).toBe(1);
+    expect(fullSizeZoom({ width: 100, height: 8192 })).toBe(5);
+    expect(fullSizeZoom({ width: 8193, height: 100 })).toBe(6);
+  });
+});

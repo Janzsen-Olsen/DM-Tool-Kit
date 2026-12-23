@@ -11,7 +11,7 @@ request whenever a part, a file format or a connection changes.
 │                                                              │
 │  Campaign folder         Local server            Browser app │
 │  (plain files)  ──────►  src/server  ── /api ──► src/client  │
-│  campaign.json           reads files             shows them  │
+│  campaign.json, maps/    reads and saves files   shows them  │
 │                                                              │
 │                  src/shared: formats both sides agree on     │
 └──────────────────────────────────────────────────────────────┘
@@ -21,12 +21,12 @@ Everything runs on the DM's own computer. Nothing talks to the internet.
 
 ## The parts
 
-| Folder        | What it is                                                       | May use              |
-| ------------- | ---------------------------------------------------------------- | -------------------- |
-| `src/shared/` | File formats and the server-to-app contract, defined once        | nothing else of ours |
-| `src/server/` | The local program: reads the campaign folder, answers the app    | `src/shared`         |
-| `src/client/` | The browser app the DM sees: React screens and styles            | `src/shared`         |
-| `scripts/`    | Developer tools (licence check, dependency graph). Never shipped | anything             |
+| Folder        | What it is                                                         | May use              |
+| ------------- | ------------------------------------------------------------------ | -------------------- |
+| `src/shared/` | File formats and the server-to-app contract, defined once          | nothing else of ours |
+| `src/server/` | The local program: reads and saves campaign files, answers the app | `src/shared`         |
+| `src/client/` | The browser app the DM sees: React screens and styles              | `src/shared`         |
+| `scripts/`    | Developer tools (licence check, dependency graph). Never shipped   | anything             |
 
 The server and the browser app never import each other. They meet only through
 `src/shared`. `npm run check:deps` enforces this, and
@@ -34,29 +34,39 @@ The server and the browser app never import each other. They meet only through
 
 ## Key files
 
-| File                            | Owns                                                             |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `src/shared/campaign.ts`        | The `campaign.json` format, and the check that a file matches it |
-| `src/shared/api.ts`             | Every server address (`API_ROUTES`) and the shape of its answer  |
-| `src/server/campaign-folder.ts` | The only code that reads campaign files from disk                |
-| `src/server/app.ts`             | The server's routes. Built without starting, so tests use it     |
-| `src/server/main.ts`            | Starts the server and reads its settings                         |
-| `src/client/api.ts`             | The only code in the app that calls the server                   |
-| `src/client/App.tsx`            | The app's top-level screen                                       |
-| `src/client/styles/global.css`  | The whole look: colours, fonts and spacing set once at the top   |
+| File                                  | Owns                                                             |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `src/shared/campaign.ts`              | The `campaign.json` format, and the check that a file matches it |
+| `src/shared/api.ts`                   | Every server address (`API_ROUTES`) and the shape of its answer  |
+| `src/server/campaign-folder.ts`       | Reads `campaign.json` from disk                                  |
+| `src/shared/map.ts`                   | The map file format, and the tile numbers both sides rely on     |
+| `src/server/map-folder.ts`            | The only code that reads and saves maps on disk                  |
+| `src/server/tile-maker.ts`            | Cuts a map picture into tiles; the only code that uses sharp     |
+| `src/server/app.ts`                   | The server's routes. Built without starting, so tests use it     |
+| `src/server/main.ts`                  | Starts the server and reads its settings                         |
+| `src/client/api.ts`                   | The only code in the app that calls the server                   |
+| `src/client/App.tsx`                  | Chooses the screen: campaign home, or one open map               |
+| `src/client/navigation.ts`            | Which map is open, kept in the page address (`#/maps/<id>`)      |
+| `src/client/components/MapViewer.tsx` | Pan and zoom; the only code that uses Leaflet                    |
+| `src/client/styles/global.css`        | The whole look: colours, fonts and spacing set once at the top   |
 
 ## Campaign folder format
 
 ```
 my-campaign/
   campaign.json     name and settings (src/shared/campaign.ts)
-  maps/             map images and map files (from Step 1)
+  maps/
+    <id>.png        a map picture, exactly as the DM added it (or .jpg, .webp)
+    <id>.json       its map file (src/shared/map.ts)
+  tiles/<id>/       cut from the picture; safe to delete, remade when the map is opened
 ```
 
-Planned map file, from the MVP plan: `id`, `title`, `image`, `width`, `height`, and
-`areas`. Each area has an `id`, a `name`, a `shape` (pin or outline), `points` as
-fractions of the image (0 to 1), and `opens`, the id of the map one layer down. It is
-added to `src/shared` in Step 1, not before.
+A map file holds `formatVersion`, `id`, `title`, `image` (the picture's file name),
+`width` and `height`. The `id` is permanent, because later features refer to maps by it.
+
+Planned for Step 2, from the MVP plan: `areas`. Each area has an `id`, a `name`, a
+`shape` (pin or outline), `points` as fractions of the image (0 to 1), and `opens`, the
+id of the map one layer down.
 
 Files carry a `formatVersion`. Bump it only for changes old files must be converted for.
 
@@ -67,6 +77,16 @@ Files carry a `formatVersion`. Bump it only for changes old files must be conver
    When built, the server serves the app itself, so there is only one address.
 3. `src/server/app.ts` calls `loadCampaign()`, which reads and checks `campaign.json`.
 4. The app shows the campaign, or a plain-English list of what is wrong with the file.
+
+## How a map is added and shown
+
+1. `AddMapButton` sends the chosen picture to the server (`POST /api/maps`).
+2. `map-folder.ts` saves it, has `tile-maker.ts` cut the tiles, and writes the map file
+   last, so a half-added map is never listed.
+3. The app opens the new map. `MapViewer` asks for only the tiles on screen.
+
+Tiles are 256 pixel squares at `tiles/<id>/<zoom>/<row>/<column>.webp`. Zoom 0 fits the
+whole map in one tile, and each level doubles the detail up to the picture's full size.
 
 ## Ports and settings
 

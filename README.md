@@ -15,8 +15,8 @@ begins.
 
 | Step | What it adds                                                      | Status      |
 | ---- | ----------------------------------------------------------------- | ----------- |
-| 0    | Foundation: app skeleton, automatic checks, docs, sample campaign | In progress |
-| 1    | Show one map: import an image, pan and zoom                       | Planned     |
+| 0    | Foundation: app skeleton, automatic checks, docs, sample campaign | Done        |
+| 1    | Show one map: import an image, pan and zoom                       | In progress |
 | 2    | Clickable areas: draw pins and outlines, name them, save them     | Planned     |
 | 3    | Layers: an area opens another map; breadcrumbs lead back up       | Planned     |
 | 4    | Show mode: fullscreen on the TV or projector, controls hidden     | Planned     |
@@ -50,6 +50,9 @@ another campaign folder, set `CAMPAIGN_DIR` when starting it:
 ```sh
 CAMPAIGN_DIR=/path/to/my-campaign npm start
 ```
+
+Maps you add are saved in that folder, under `maps/`. Use your own folder for a real
+campaign; the sample one is only for trying things out.
 
 A campaign folder needs a `campaign.json` file at its top, like this one:
 

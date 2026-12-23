@@ -24,6 +24,12 @@ const SHIPPABLE = new Set([
 /** Allowed only in build and test tools, which are never shipped to users. */
 const TOOLS_ONLY = new Set([...SHIPPABLE, 'MPL-2.0', 'CC-BY-4.0', 'Python-2.0']);
 
+/**
+ * Named exceptions: a package whose name starts with the key may also use that licence.
+ * sharp's picture-reading library (libvips) is LGPL; see decision 9 in docs/decisions.md.
+ */
+const EXCEPTIONS: Record<string, string> = { '@img/sharp-': 'LGPL-3.0-or-later' };
+
 interface InstalledPackage {
   name: string;
   version: string;
@@ -37,10 +43,15 @@ function licenceOf(pkg: InstalledPackage): string {
   return pkg.license?.type ?? 'UNKNOWN';
 }
 
-/** True if a licence expression such as "(MIT OR Apache-2.0)" offers an allowed choice. */
+/**
+ * True if a licence expression is allowed. "MIT OR X" needs one allowed choice;
+ * "MIT AND X" needs every part allowed.
+ */
 function isAllowed(expression: string, allowed: Set<string>): boolean {
   const choices = expression.replace(/[()]/g, '').split(/\s+OR\s+/);
-  return choices.some((choice) => allowed.has(choice.trim()));
+  return choices.some((choice) =>
+    choice.split(/\s+AND\s+/).every((part) => allowed.has(part.trim())),
+  );
 }
 
 const installed: InstalledPackage[] = JSON.parse(
@@ -51,7 +62,10 @@ const problems: string[] = [];
 for (const pkg of installed) {
   if (pkg.location === '') continue; // This project itself.
   const licence = licenceOf(pkg);
-  const allowed = pkg.dev ? TOOLS_ONLY : SHIPPABLE;
+  const allowed = new Set(pkg.dev ? TOOLS_ONLY : SHIPPABLE);
+  for (const [namePrefix, extraLicence] of Object.entries(EXCEPTIONS)) {
+    if (pkg.name.startsWith(namePrefix)) allowed.add(extraLicence);
+  }
   if (!isAllowed(licence, allowed)) {
     const kind = pkg.dev ? 'build/test tool' : 'shipped package';
     problems.push(`${pkg.name}@${pkg.version} (${kind}): ${licence}`);

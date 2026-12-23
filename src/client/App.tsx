@@ -1,14 +1,19 @@
 /**
- * The whole browser app. For now it shows the open campaign; later steps add the map
- * viewer, the area editor and show mode here.
+ * The whole browser app: the campaign's home screen, or one map when one is open.
+ * Later steps add the area editor and show mode.
  */
 import { useCampaign } from './api';
 import { AppHeader } from './components/AppHeader';
 import { CampaignOverview } from './components/CampaignOverview';
+import { MapScreen } from './components/MapScreen';
 import { StatusPanel } from './components/StatusPanel';
+import { useOpenMapId } from './navigation';
 
 export function App() {
   const campaign = useCampaign();
+  const openMapId = useOpenMapId();
+
+  if (openMapId) return <MapScreen key={openMapId} mapId={openMapId} />;
 
   return (
     <div className="app">

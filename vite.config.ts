@@ -16,9 +16,10 @@ export default defineConfig({
   },
   server: {
     // During development Vite serves the browser app and passes /api requests on to
-    // the local server.
+    // the local server. The slash at the end matters: without it, this would also
+    // catch the app's own api.ts file.
     proxy: {
-      '/api': `http://127.0.0.1:${SERVER_PORT}`,
+      '/api/': `http://127.0.0.1:${SERVER_PORT}`,
     },
   },
   test: {
