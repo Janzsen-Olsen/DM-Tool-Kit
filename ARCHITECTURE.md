@@ -34,21 +34,22 @@ The server and the browser app never import each other. They meet only through
 
 ## Key files
 
-| File                                  | Owns                                                             |
-| ------------------------------------- | ---------------------------------------------------------------- |
-| `src/shared/campaign.ts`              | The `campaign.json` format, and the check that a file matches it |
-| `src/shared/api.ts`                   | Every server address (`API_ROUTES`) and the shape of its answer  |
-| `src/server/campaign-folder.ts`       | Reads `campaign.json` from disk                                  |
-| `src/shared/map.ts`                   | The map file format, and the tile numbers both sides rely on     |
-| `src/server/map-folder.ts`            | The only code that reads and saves maps on disk                  |
-| `src/server/tile-maker.ts`            | Cuts a map picture into tiles; the only code that uses sharp     |
-| `src/server/app.ts`                   | The server's routes. Built without starting, so tests use it     |
-| `src/server/main.ts`                  | Starts the server and reads its settings                         |
-| `src/client/api.ts`                   | The only code in the app that calls the server                   |
-| `src/client/App.tsx`                  | Chooses the screen: campaign home, or one open map               |
-| `src/client/navigation.ts`            | Which map is open, kept in the page address (`#/maps/<id>`)      |
-| `src/client/components/MapViewer.tsx` | Pan and zoom; the only code that uses Leaflet                    |
-| `src/client/styles/global.css`        | The whole look: colours, fonts and spacing set once at the top   |
+| File                                  | Owns                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| `src/shared/campaign.ts`              | The `campaign.json` format, and the check that a file matches it        |
+| `src/shared/api.ts`                   | Every server address (`API_ROUTES`) and the shape of its answer         |
+| `src/server/campaign-folder.ts`       | Reads `campaign.json` from disk                                         |
+| `src/shared/map.ts`                   | The map file format, and the tile numbers both sides rely on            |
+| `src/server/map-folder.ts`            | The only code that reads and saves maps on disk                         |
+| `src/server/tile-maker.ts`            | Cuts a map picture into tiles; the only code that uses sharp            |
+| `src/server/app.ts`                   | The server's routes. Built without starting, so tests use it            |
+| `src/server/main.ts`                  | Starts the server and reads its settings                                |
+| `src/client/api.ts`                   | The only code in the app that calls the server                          |
+| `src/client/App.tsx`                  | Chooses the screen: campaign home, or one open map                      |
+| `src/client/navigation.ts`            | Which map is open, kept in the page address (`#/maps/<id>`)             |
+| `src/client/picked-file.ts`           | Which files can be picked, and the advice for ones that cannot be added |
+| `src/client/components/MapViewer.tsx` | Pan and zoom; the only code that uses Leaflet                           |
+| `src/client/styles/global.css`        | The whole look: colours, fonts and spacing set once at the top          |
 
 ## Campaign folder format
 

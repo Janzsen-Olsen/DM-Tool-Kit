@@ -51,6 +51,10 @@ another campaign folder, set `CAMPAIGN_DIR` when starting it:
 CAMPAIGN_DIR=/path/to/my-campaign npm start
 ```
 
+The app takes PNG, JPG and WebP images. A `.wonderdraft_map` file is Wonderdraft's own
+project file, not a picture: open it in Wonderdraft, press Ctrl+E to export a PNG, and add
+that.
+
 Maps you add are saved in that folder, under `maps/`. Use your own folder for a real
 campaign; the sample one is only for trying things out.
 

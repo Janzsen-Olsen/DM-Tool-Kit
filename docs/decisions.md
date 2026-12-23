@@ -63,3 +63,12 @@ packages only. Before selling, include the notice and confirm this with a lawyer
 The app sends a picture as the whole body of the request, not as a web form. The server
 can save it to disk as it arrives, no extra package is needed, and browsers stop other
 websites from sending files to the server this way.
+
+## 11. Wonderdraft project files are not imported (2026-12-23)
+
+A `.wonderdraft_map` file has no finished picture in it. It stores the land shape, the
+ground and water colours, and a list of labels and symbols: which piece of Wonderdraft's
+art to draw, and where. The art itself is not in the file and belongs to Wonderdraft, so
+we could not show the map as it looks without copying it. The app offers these files in
+its file window only to explain how to export a PNG. The positions of labels and symbols
+can be read, which could one day suggest clickable areas.

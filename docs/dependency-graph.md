@@ -24,6 +24,7 @@ subgraph src["src"]
       src_client_components_StatusPanel_tsx["StatusPanel.tsx"]
     end
     src_client_navigation_ts["navigation.ts"]
+    src_client_picked_file_ts["picked-file.ts"]
     src_client_main_tsx["main.tsx"]
     subgraph src_client_styles["styles"]
       src_client_styles_global_css["global.css"]
@@ -62,6 +63,7 @@ src_client_components_MapsPanel_tsx-->src_client_components_MapThumbnail_tsx
 src_client_components_AddMapButton_tsx-->src_shared_api_ts
 src_client_components_AddMapButton_tsx-->src_client_api_ts
 src_client_components_AddMapButton_tsx-->src_client_navigation_ts
+src_client_components_AddMapButton_tsx-->src_client_picked_file_ts
 src_client_components_MapThumbnail_tsx-->src_shared_api_ts
 src_client_components_MapThumbnail_tsx-->src_shared_map_ts
 src_client_components_MapScreen_tsx-->src_client_api_ts
