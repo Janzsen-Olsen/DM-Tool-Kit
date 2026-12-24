@@ -20,6 +20,8 @@ const EXTRA_ZOOM_LEVELS = 2;
 interface MapViewerProps {
   map: MapFile;
   selectedAreaId: string | undefined;
+  /** False hides the areas until the mouse is over one. They can be clicked either way. */
+  areasShown: boolean;
   /** The outline being traced, if any. */
   draft: OutlineDraft | undefined;
   onAreaClick: (areaId: string) => void;
@@ -31,6 +33,7 @@ interface MapViewerProps {
 export function MapViewer({
   map,
   selectedAreaId,
+  areasShown,
   draft,
   onAreaClick,
   onMapClick,
@@ -80,6 +83,7 @@ export function MapViewer({
         ref={startViewer}
         className="map-viewer"
         data-drawing={isDrawing}
+        data-areas-shown={areasShown}
         role="region"
         aria-label={map.title}
       />

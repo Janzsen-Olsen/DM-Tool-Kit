@@ -15,6 +15,7 @@ import { SelectedAreaCard } from './SelectedAreaCard';
 export function MapWorkspace({ initialMap }: { initialMap: MapFile }) {
   const [map, setMap] = useState(initialMap);
   const [selectedAreaId, setSelectedAreaId] = useState<string>();
+  const [areasShown, setAreasShown] = useState(false);
   const [draft, setDraft] = useState<OutlineDraft>();
   const selectedArea = map.areas.find((area) => area.id === selectedAreaId);
 
@@ -40,6 +41,7 @@ export function MapWorkspace({ initialMap }: { initialMap: MapFile }) {
       <MapViewer
         map={map}
         selectedAreaId={selectedAreaId}
+        areasShown={areasShown}
         draft={draft}
         onAreaClick={setSelectedAreaId}
         onMapClick={handleMapClick}
@@ -47,11 +49,20 @@ export function MapWorkspace({ initialMap }: { initialMap: MapFile }) {
       />
 
       <div className="map-workspace__tools">
-        {!draft && (
-          <button type="button" className="button" onClick={startDrawing}>
-            Draw area
+        <div className="map-workspace__buttons">
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => setAreasShown(!areasShown)}
+          >
+            {areasShown ? 'Hide areas' : 'Show areas'}
           </button>
-        )}
+          {!draft && (
+            <button type="button" className="button" onClick={startDrawing}>
+              Draw area
+            </button>
+          )}
+        </div>
         {draft && !draft.isClosed && (
           <DrawingCard
             pointCount={draft.points.length}

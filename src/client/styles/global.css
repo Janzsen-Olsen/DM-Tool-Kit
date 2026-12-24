@@ -293,6 +293,12 @@ p {
   background: var(--color-border);
 }
 
+.button--secondary {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
 .button--danger {
   background: var(--color-error);
 }
@@ -550,6 +556,18 @@ p {
   fill-opacity: 0.35;
 }
 
+/*
+ * Areas start out hidden, so the map looks untouched. The mouse brings up a thin border
+ * and the name. Transparent shapes can still be clicked; ones with no fill could not.
+ */
+.map-viewer[data-areas-shown='false'] .map-area {
+  fill-opacity: 0;
+}
+
+.map-viewer[data-areas-shown='false'] .map-area:not(:hover, .map-area--selected) {
+  stroke-opacity: 0;
+}
+
 .outline-draft {
   stroke: var(--color-accent);
   stroke-width: 3px;
@@ -595,6 +613,11 @@ p {
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-3);
+}
+
+.map-workspace__buttons {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .tool-card {

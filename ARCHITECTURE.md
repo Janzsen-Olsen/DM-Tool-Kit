@@ -111,7 +111,8 @@ whole map in one tile, and each level doubles the detail up to the picture's ful
    map tell it about clicks.
 2. `MapViewer` starts Leaflet. `OutlineDraftLayer` draws the outline being traced and
    `AreaLayer` draws the saved ones, largest first, so a city inside a kingdom stays
-   clickable.
+   clickable. Areas are invisible until the mouse is over one, unless the DM chooses
+   **Show areas**; `global.css` does the hiding.
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
    it, writes it into the map file and answers with the whole map.
 
