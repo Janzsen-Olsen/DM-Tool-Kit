@@ -10,15 +10,26 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type { Readable } from 'node:stream';
 import {
   API_ROUTES,
+  areaUrl,
   mapUrl,
   type ApiError,
   type CampaignResponse,
   type MapResponse,
   type RenameMapRequest,
+  type SaveAreaRequest,
 } from '../shared/api';
-import { MAX_TITLE_LENGTH } from '../shared/map';
+import { areaSchema, MAX_TITLE_LENGTH } from '../shared/map';
 import { loadCampaign } from './campaign-folder';
-import { addMap, deleteMap, listMaps, openMap, renameMap, tilesDir } from './map-folder';
+import {
+  addMap,
+  deleteArea,
+  deleteMap,
+  listMaps,
+  openMap,
+  renameMap,
+  saveArea,
+  tilesDir,
+} from './map-folder';
 
 /** The largest picture file the app will take: 1 GB. */
 const MAX_UPLOAD_BYTES = 1024 ** 3;
@@ -82,6 +93,35 @@ export function buildApp(options: AppOptions): FastifyInstance {
     if (!wasDeleted) return reply.code(404).send(MAP_NOT_FOUND);
     return reply.code(204).send();
   });
+
+  app.put<{ Params: { id: string; areaId: string }; Body: SaveAreaRequest }>(
+    areaUrl(':id', ':areaId'),
+    async (request, reply) => {
+      const area = areaSchema.safeParse({ ...request.body, id: request.params.areaId });
+      if (!area.success) {
+        const error: ApiError = {
+          message: 'That area could not be saved.',
+          problems: area.error.issues.map((issue) => issue.message),
+        };
+        return reply.code(400).send(error);
+      }
+      const map = await saveArea(options.campaignDir, request.params.id, area.data);
+      if (!map) return reply.code(404).send(MAP_NOT_FOUND);
+      const body: MapResponse = map;
+      return body;
+    },
+  );
+
+  app.delete<{ Params: { id: string; areaId: string } }>(
+    areaUrl(':id', ':areaId'),
+    async (request, reply) => {
+      const { id, areaId } = request.params;
+      const map = await deleteArea(options.campaignDir, id, areaId);
+      if (!map) return reply.code(404).send(MAP_NOT_FOUND);
+      const body: MapResponse = map;
+      return body;
+    },
+  );
 
   // Hand uploads over as a stream, so a huge map is never held in memory whole.
   app.addContentTypeParser('application/octet-stream', (_request, payload, done) => {

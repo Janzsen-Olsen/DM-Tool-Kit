@@ -8,11 +8,34 @@ const validMap = {
   image: 'world-1a2b3c.png',
   width: 8192,
   height: 6144,
+  areas: [
+    {
+      id: 'area-1a2b3c4d',
+      name: 'Northreach',
+      shape: 'outline',
+      points: [
+        { x: 0, y: 0 },
+        { x: 0.5, y: 0 },
+        { x: 0.5, y: 0.25 },
+      ],
+    },
+  ],
 };
 
 describe('mapSchema', () => {
   it('accepts a complete map file', () => {
     expect(mapSchema.parse(validMap)).toEqual(validMap);
+  });
+
+  it('accepts a map file saved before areas existed', () => {
+    const olderMap = { ...validMap, areas: undefined };
+    expect(mapSchema.parse(olderMap).areas).toEqual([]);
+  });
+
+  it('refuses an area that lies outside the map', () => {
+    const [area] = validMap.areas;
+    const points = [{ x: 1.5, y: 0 }, ...(area?.points ?? [])];
+    expect(mapSchema.safeParse({ ...validMap, areas: [{ ...area, points }] }).success).toBe(false);
   });
 
   it('refuses an id or image that could point outside the maps folder', () => {

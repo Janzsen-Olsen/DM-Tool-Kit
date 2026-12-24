@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { API_ROUTES, mapUrl, tileUrl } from '../shared/api';
+import { API_ROUTES, areaUrl, mapUrl, tileUrl } from '../shared/api';
 import { fullSizeZoom, type MapFile } from '../shared/map';
 import { buildApp } from './app';
 
@@ -138,6 +138,62 @@ describe('deleting a map', () => {
   it('says so when the map does not exist', async () => {
     const response = await app.inject({ method: 'DELETE', url: mapUrl('nowhere') });
     expect(response.statusCode).toBe(404);
+  });
+});
+
+describe('areas', () => {
+  const northreach = {
+    name: 'Northreach',
+    shape: 'outline',
+    points: [
+      { x: 0.1, y: 0.1 },
+      { x: 0.4, y: 0.1 },
+      { x: 0.4, y: 0.3 },
+    ],
+  };
+
+  function save(mapId: string, areaId: string, area: object) {
+    return app.inject({ method: 'PUT', url: areaUrl(mapId, areaId), payload: area });
+  }
+
+  async function savedAreas(mapId: string) {
+    return (await app.inject({ url: mapUrl(mapId) })).json().areas;
+  }
+
+  it('saves a new area, changes it and deletes it', async () => {
+    const map = await addTown();
+    expect((await save(map.id, 'area-1', northreach)).statusCode).toBe(200);
+    expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...northreach }]);
+
+    await save(map.id, 'area-1', { ...northreach, name: 'Southreach' });
+    expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...northreach, name: 'Southreach' }]);
+
+    await app.inject({ method: 'DELETE', url: areaUrl(map.id, 'area-1') });
+    expect(await savedAreas(map.id)).toEqual([]);
+  });
+
+  it('keeps every change when several arrive at once', async () => {
+    const map = await addTown();
+    const ids = ['area-1', 'area-2', 'area-3', 'area-4'];
+    await Promise.all([
+      ...ids.map((id) => save(map.id, id, northreach)),
+      app.inject({ method: 'PATCH', url: mapUrl(map.id), payload: { title: 'Riverton' } }),
+    ]);
+    const opened = (await app.inject({ url: mapUrl(map.id) })).json();
+    expect(opened.title).toBe('Riverton');
+    expect(opened.areas).toHaveLength(ids.length);
+  });
+
+  it('refuses an outline with too few points and says why', async () => {
+    const map = await addTown();
+    const response = await save(map.id, 'area-1', { ...northreach, points: [{ x: 0, y: 0 }] });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().problems).toEqual(['An outline needs 3 points or more.']);
+    expect(await savedAreas(map.id)).toEqual([]);
+  });
+
+  it('says so when the map does not exist', async () => {
+    expect((await save('nowhere', 'area-1', northreach)).statusCode).toBe(404);
   });
 });
 

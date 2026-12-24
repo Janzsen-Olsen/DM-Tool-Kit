@@ -293,6 +293,12 @@ p {
   background: var(--color-border);
 }
 
+.button--secondary {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
 .button--danger {
   background: var(--color-error);
 }
@@ -518,4 +524,143 @@ p {
 .map-viewer .leaflet-bar a.leaflet-disabled {
   color: var(--color-text-muted);
   opacity: 0.6;
+}
+
+.map-viewer[data-drawing='true'].leaflet-container {
+  cursor: crosshair;
+}
+
+/* ---------- Areas on a map ---------- */
+
+.map-workspace {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Leaflet draws shapes in blue with attributes, which any CSS rule replaces. */
+.map-area {
+  stroke: var(--color-accent);
+  stroke-width: 2px;
+  fill: var(--color-accent);
+  fill-opacity: 0.12;
+}
+
+.map-area:hover {
+  fill-opacity: 0.28;
+}
+
+.map-area--selected {
+  stroke-width: 3px;
+  fill-opacity: 0.35;
+}
+
+/*
+ * Areas start out hidden, so the map looks untouched. The mouse brings up a thin border
+ * and the name. Transparent shapes can still be clicked; ones with no fill could not.
+ */
+.map-viewer[data-areas-shown='false'] .map-area {
+  fill-opacity: 0;
+}
+
+.map-viewer[data-areas-shown='false'] .map-area:not(:hover, .map-area--selected) {
+  stroke-opacity: 0;
+}
+
+.outline-draft {
+  stroke: var(--color-accent);
+  stroke-width: 3px;
+  fill: none;
+}
+
+.outline-draft--next {
+  stroke-dasharray: 6 6;
+}
+
+.outline-draft__point {
+  stroke: var(--color-bg);
+  stroke-width: 1px;
+  fill: var(--color-accent);
+  fill-opacity: 1;
+}
+
+.outline-draft__point--first {
+  stroke: var(--color-text);
+  stroke-width: 2px;
+}
+
+.leaflet-tooltip.map-area-name {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.leaflet-tooltip.map-area-name::before {
+  display: none;
+}
+
+/* Sits above Leaflet's own buttons, which use layer 1000. */
+.map-workspace__tools {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.map-workspace__buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 320px;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.tool-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tool-card__title {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.tool-card__name {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.tool-card__text {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.tool-card__error {
+  font-size: 14px;
+  color: var(--color-error);
+}
+
+.tool-card__buttons {
+  display: flex;
+  gap: var(--space-2);
 }

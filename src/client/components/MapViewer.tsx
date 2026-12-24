@@ -1,56 +1,138 @@
 /**
- * Shows one map that can be dragged and zoomed.
+ * Shows one map that can be dragged and zoomed, with its areas on top.
  *
  * Leaflet does the work. It is made for maps of the Earth, so CRS.Simple tells it to
  * treat this one as a flat picture instead. Leaflet manages its own part of the page,
- * so it is started and stopped in an effect rather than drawn by React.
+ * so it is started and stopped with that part rather than drawn by React.
  */
 import Leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { tileUrl } from '../../shared/api';
-import { fullSizeZoom, TILE_SIZE, type MapFile } from '../../shared/map';
+import { fullSizeZoom, TILE_SIZE, type MapFile, type MapPoint } from '../../shared/map';
+import { fromLeaflet } from '../map-position';
+import { AreaLayer } from './AreaLayer';
+import { OutlineDraftLayer, type OutlineDraft } from './OutlineDraftLayer';
 
 /** How many levels past full size the DM may zoom in. Each level doubles the size. */
 const EXTRA_ZOOM_LEVELS = 2;
 
-export function MapViewer({ map }: { map: MapFile }) {
-  const container = useRef<HTMLDivElement>(null);
+interface MapViewerProps {
+  map: MapFile;
+  selectedAreaId: string | undefined;
+  /** False hides the areas until the mouse is over one. They can be clicked either way. */
+  areasShown: boolean;
+  /** The outline being traced, if any. */
+  draft: OutlineDraft | undefined;
+  onAreaClick: (areaId: string) => void;
+  /** Called for a click on the map itself, not on an area. */
+  onMapClick: (point: MapPoint) => void;
+  onDraftClose: () => void;
+}
 
+export function MapViewer({
+  map,
+  selectedAreaId,
+  areasShown,
+  draft,
+  onAreaClick,
+  onMapClick,
+  onDraftClose,
+}: MapViewerProps) {
+  const [viewer, setViewer] = useState<Leaflet.Map>();
+  const isDrawing = draft !== undefined && !draft.isClosed;
+
+  // Depends only on the picture, so saving an area does not reset the DM's zoom.
+  const { id, width, height } = map;
+  const startViewer = useCallback(
+    (container: HTMLDivElement) => {
+      const started = createViewer(container, { id, width, height });
+      setViewer(started);
+      return () => {
+        setViewer(undefined);
+        started.remove();
+      };
+    },
+    [id, width, height],
+  );
+
+  const handleMapClick = useEffectEvent((event: Leaflet.LeafletMouseEvent) => {
+    if (viewer) onMapClick(fromLeaflet(viewer, map, event.latlng));
+  });
   useEffect(() => {
-    if (!container.current) return;
-
-    const fullZoom = fullSizeZoom(map);
-    const viewer = Leaflet.map(container.current, {
-      crs: Leaflet.CRS.Simple,
-      attributionControl: false,
-      zoomSnap: 0.25,
-      maxZoom: fullZoom + EXTRA_ZOOM_LEVELS,
-    });
-    const edges = Leaflet.latLngBounds(
-      viewer.unproject([0, map.height], fullZoom),
-      viewer.unproject([map.width, 0], fullZoom),
-    );
-
-    Leaflet.tileLayer(tileUrl(map.id, '{z}', '{y}', '{x}'), {
-      tileSize: TILE_SIZE,
-      maxNativeZoom: fullZoom,
-      maxZoom: fullZoom + EXTRA_ZOOM_LEVELS,
-      bounds: edges,
-      noWrap: true,
-    }).addTo(viewer);
-
-    // Zooming out stops once the whole map fits, which depends on the window's size.
-    const limitZoomOut = () => viewer.setMinZoom(viewer.getBoundsZoom(edges));
-    viewer.fitBounds(edges);
-    viewer.setMaxBounds(edges);
-    limitZoomOut();
-    viewer.on('resize', limitZoomOut);
-
+    if (!viewer) return;
+    const listener = (event: Leaflet.LeafletMouseEvent) => handleMapClick(event);
+    viewer.on('click', listener);
     return () => {
-      viewer.remove();
+      viewer.off('click', listener);
     };
-  }, [map]);
+  }, [viewer]);
 
-  return <div ref={container} className="map-viewer" role="region" aria-label={map.title} />;
+  // Two quick clicks while drawing are two points, not a zoom.
+  useEffect(() => {
+    if (!viewer || !isDrawing) return;
+    viewer.doubleClickZoom.disable();
+    return () => {
+      viewer.doubleClickZoom.enable();
+    };
+  }, [viewer, isDrawing]);
+
+  return (
+    <>
+      <div
+        ref={startViewer}
+        className="map-viewer"
+        data-drawing={isDrawing}
+        data-areas-shown={areasShown}
+        role="region"
+        aria-label={map.title}
+      />
+      {viewer && (
+        <AreaLayer
+          viewer={viewer}
+          map={map}
+          selectedAreaId={selectedAreaId}
+          isClickable={!draft}
+          onAreaClick={onAreaClick}
+        />
+      )}
+      {viewer && draft && (
+        <OutlineDraftLayer viewer={viewer} map={map} draft={draft} onClose={onDraftClose} />
+      )}
+    </>
+  );
+}
+
+/** Starts Leaflet with the map's tiles, zoomed out so the whole map fits. */
+function createViewer(
+  container: HTMLDivElement,
+  picture: Pick<MapFile, 'id' | 'width' | 'height'>,
+): Leaflet.Map {
+  const fullZoom = fullSizeZoom(picture);
+  const viewer = Leaflet.map(container, {
+    crs: Leaflet.CRS.Simple,
+    attributionControl: false,
+    zoomSnap: 0.25,
+    maxZoom: fullZoom + EXTRA_ZOOM_LEVELS,
+  });
+  const edges = Leaflet.latLngBounds(
+    viewer.unproject([0, picture.height], fullZoom),
+    viewer.unproject([picture.width, 0], fullZoom),
+  );
+
+  Leaflet.tileLayer(tileUrl(picture.id, '{z}', '{y}', '{x}'), {
+    tileSize: TILE_SIZE,
+    maxNativeZoom: fullZoom,
+    maxZoom: fullZoom + EXTRA_ZOOM_LEVELS,
+    bounds: edges,
+    noWrap: true,
+  }).addTo(viewer);
+
+  // Zooming out stops once the whole map fits, which depends on the window's size.
+  const limitZoomOut = () => viewer.setMinZoom(viewer.getBoundsZoom(edges));
+  viewer.fitBounds(edges);
+  viewer.setMaxBounds(edges);
+  limitZoomOut();
+  viewer.on('resize', limitZoomOut);
+  return viewer;
 }
