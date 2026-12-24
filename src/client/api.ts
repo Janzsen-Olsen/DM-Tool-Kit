@@ -11,6 +11,7 @@ import {
   type CampaignResponse,
   type MapListResponse,
   type MapResponse,
+  type PinImageListResponse,
   type PinImageResponse,
   type RenameMapRequest,
   type SaveAreaRequest,
@@ -76,6 +77,11 @@ export function useMaps(): { list: Loadable<MapListResponse>; reload: () => void
     list: useLoaded(API_ROUTES.maps, version),
     reload: () => setVersion((current) => current + 1),
   };
+}
+
+/** The pictures any pin can use. */
+export function usePinImages(): Loadable<PinImageListResponse> {
+  return useLoaded(API_ROUTES.pinImages);
 }
 
 export function useMap(id: string): Loadable<MapResponse> {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { ApiError } from '../../shared/api';
 import type { Area } from '../../shared/map';
 import { AreaNameForm } from './AreaNameForm';
-import { PinPictureButtons } from './PinPictureButtons';
+import { PinPicturePicker } from './PinPicturePicker';
 
 interface SelectedAreaCardProps {
   area: Area;
@@ -20,7 +20,9 @@ export function SelectedAreaCard({
   onDelete,
 }: SelectedAreaCardProps) {
   const isPin = area.shape === 'pin';
-  const [mode, setMode] = useState<'viewing' | 'renaming' | 'deleting'>('viewing');
+  const [mode, setMode] = useState<'viewing' | 'renaming' | 'choosing-picture' | 'deleting'>(
+    'viewing',
+  );
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
 
@@ -52,6 +54,15 @@ export function SelectedAreaCard({
             >
               Rename
             </button>
+            {isPin && (
+              <button
+                type="button"
+                className="button button--quiet"
+                onClick={() => setMode('choosing-picture')}
+              >
+                Picture
+              </button>
+            )}
             <button
               type="button"
               className="button button--quiet"
@@ -60,9 +71,6 @@ export function SelectedAreaCard({
               Delete
             </button>
           </div>
-          {area.shape === 'pin' && (
-            <PinPictureButtons hasPicture={area.image !== undefined} onChange={onPictureChange} />
-          )}
         </>
       )}
 
@@ -73,6 +81,14 @@ export function SelectedAreaCard({
           backLabel="Cancel"
           onSave={handleRename}
           onBack={() => setMode('viewing')}
+        />
+      )}
+
+      {mode === 'choosing-picture' && area.shape === 'pin' && (
+        <PinPicturePicker
+          current={area.image}
+          onChoose={onPictureChange}
+          onDone={() => setMode('viewing')}
         />
       )}
 

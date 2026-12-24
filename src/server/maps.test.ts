@@ -238,6 +238,15 @@ describe('pin pictures', () => {
     expect(await readdir(path.join(campaignDir, 'pin-images'))).toHaveLength(1);
   });
 
+  it('lists the pictures, so any map can use them again', async () => {
+    const list = async () => (await app.inject({ url: API_ROUTES.pinImages })).json().images;
+    expect(await list()).toEqual([]);
+
+    const added = await uploadPinPicture(await blankPicture(300, 300).png().toBuffer());
+    await writeFile(path.join(campaignDir, 'pin-images', 'notes.txt'), 'not a pin picture');
+    expect(await list()).toEqual([added.json().image]);
+  });
+
   it('refuses a file that is not a picture', async () => {
     const response = await uploadPinPicture(Buffer.from('not a picture'));
     expect(response.statusCode).toBe(400);

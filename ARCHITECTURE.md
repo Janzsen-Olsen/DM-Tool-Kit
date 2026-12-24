@@ -41,7 +41,7 @@ The server and the browser app never import each other. They meet only through
 | `src/server/campaign-folder.ts`          | Reads `campaign.json` from disk                                                                   |
 | `src/shared/map.ts`                      | The map file format, and the tile numbers both sides rely on                                      |
 | `src/server/map-folder.ts`               | The only code that reads and saves maps on disk                                                   |
-| `src/server/pin-image-folder.ts`         | Saves the DM's own pictures for pins                                                              |
+| `src/server/pin-image-folder.ts`         | Saves and lists the DM's own pictures for pins                                                    |
 | `src/server/tile-maker.ts`               | Cuts maps into tiles and shrinks pin pictures; the only code that uses sharp                      |
 | `src/server/app.ts`                      | The server's routes. Built without starting, so tests use it                                      |
 | `src/server/main.ts`                     | Starts the server and reads its settings                                                          |
@@ -120,9 +120,10 @@ whole map in one tile, and each level doubles the detail up to the picture's ful
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
    it, writes it into the map file and answers with the whole map.
 
-A pin's own picture is sent first, to `POST /api/pin-images`. `pin-image-folder.ts` saves a
-small copy and answers with its name, and the app then saves the pin with that `image`.
-Pins can share a picture, so deleting a pin leaves the picture's file in place.
+Pin pictures belong to the campaign, not to one map. `PinPicturePicker` lists them from
+`GET /api/pin-images`, and choosing one saves the pin with that `image`. A new picture is
+sent first, to `POST /api/pin-images`; `pin-image-folder.ts` saves a small copy and
+answers with its name. Pins can share a picture, so deleting a pin leaves its file.
 
 ## Developer tools
 
