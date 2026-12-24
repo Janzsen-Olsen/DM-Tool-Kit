@@ -61,7 +61,7 @@ export function MapChoices({ library, mapId, current, isSaving, onChoose }: MapC
             className="map-choices__choice"
             onClick={() => setFolderId(folder.id)}
           >
-            <FolderIcon />
+            <FolderIcon color={folder.color} image={folder.image} />
             <span className="map-choices__text">
               {folder.name}
               <span className="map-choices__detail">{contentsText(library, folder.id)}</span>

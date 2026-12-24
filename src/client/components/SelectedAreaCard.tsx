@@ -2,10 +2,11 @@
 import { useState } from 'react';
 import type { ApiError, MapListResponse } from '../../shared/api';
 import type { Area } from '../../shared/map';
+import { PIN_SHAPE } from '../pin-icon';
 import { AreaLink } from './AreaLink';
 import { AreaNameForm } from './AreaNameForm';
 import { MapPicker } from './MapPicker';
-import { PinPicturePicker } from './PinPicturePicker';
+import { PicturePicker } from './PicturePicker';
 
 interface SelectedAreaCardProps {
   area: Area;
@@ -109,7 +110,14 @@ export function SelectedAreaCard({
       )}
 
       {mode === 'choosing-picture' && area.shape === 'pin' && (
-        <PinPicturePicker
+        <PicturePicker
+          standardName="Standard pin"
+          standardDrawing={
+            <svg className="map-pin" viewBox="0 0 28 38" height="34" aria-hidden="true">
+              <path d={PIN_SHAPE} />
+              <circle cx="14" cy="13" r="4.5" />
+            </svg>
+          }
           current={area.image}
           onChoose={onPictureChange}
           onDone={() => setMode('viewing')}

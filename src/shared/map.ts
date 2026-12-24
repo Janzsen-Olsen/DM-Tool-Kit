@@ -32,8 +32,8 @@ export type MapPoint = z.infer<typeof pointSchema>;
 /** The fewest points that enclose any space. */
 export const MIN_OUTLINE_POINTS = 3;
 
-/** Pin pictures are named by the server from what is in them. No folders allowed. */
-const PIN_IMAGE_PATTERN = /^[0-9a-f]{16}\.webp$/;
+/** Pictures for pins and folders are named by the server from what is in them. No folders allowed. */
+export const PIN_IMAGE_PATTERN = /^[0-9a-f]{16}\.webp$/;
 
 export function isPinImageName(text: string): boolean {
   return PIN_IMAGE_PATTERN.test(text);

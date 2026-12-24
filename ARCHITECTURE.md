@@ -44,7 +44,7 @@ The server and the browser app never import each other. They meet only through
 | `src/server/folders-file.ts`             | The only code that reads and changes `folders.json`                                               |
 | `src/server/json-file.ts`                | Saving a JSON file so that a crash cannot damage it                                               |
 | `src/server/map-folder.ts`               | The only code that reads and saves maps on disk                                                   |
-| `src/server/pin-image-folder.ts`         | Saves and lists the DM's own pictures for pins                                                    |
+| `src/server/pin-image-folder.ts`         | Saves and lists the DM's own pictures for pins and folders                                        |
 | `src/server/tile-maker.ts`               | Cuts maps into tiles and shrinks pin pictures; the only code that uses sharp                      |
 | `src/server/app.ts`                      | The server's routes. Built without starting, so tests use it                                      |
 | `src/server/main.ts`                     | Starts the server and reads its settings                                                          |
@@ -68,7 +68,7 @@ my-campaign/
   maps/
     <id>.png        a map picture, exactly as the DM added it (or .jpg, .webp)
     <id>.json       its map file (src/shared/map.ts)
-  pin-images/       the DM's own pictures for pins, shrunk; pins refer to them by name
+  pin-images/       the DM's own pictures for pins and folders, shrunk; used by name
   deleted-maps/     the picture and map file of each map the DM deleted
   tiles/<id>/       cut from the picture; safe to delete, remade when the map is opened
 ```
@@ -113,6 +113,8 @@ each map is in, by id. The map files themselves never move, so sorting cannot br
 - A map with no place, or whose folder is missing, is at the top level. None can be lost.
 - If the file is damaged, the app says so, lists every map together and never saves over it.
 - Deleting a folder moves what is in it up a level.
+- A folder may have a `color`, such as `#5f8fc9`, and an `image`, a file name in
+  `pin-images/`. `null` or nothing means the standard look. `FolderLookForm` changes them.
 
 `GET /api/maps` answers with every map and folder together. `MapsPanel` shows the one folder
 in the page address (`#/folders/<id>`), and `MapChoices` shows the same folders when an area
@@ -142,10 +144,11 @@ is linked. `folders-file.ts` makes the changes, sent to `/api/folders/<id>` and
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
    it, writes it into the map file and answers with the whole map.
 
-Pin pictures belong to the campaign, not to one map. `PinPicturePicker` lists them from
-`GET /api/pin-images`, and choosing one saves the pin with that `image`. A new picture is
-sent first, to `POST /api/pin-images`; `pin-image-folder.ts` saves a small copy and
-answers with its name. Pins can share a picture, so deleting a pin leaves its file.
+Pin pictures belong to the campaign, not to one map, and folders use the same ones.
+`PicturePicker` lists them from `GET /api/pin-images`, and choosing one saves the pin or
+folder with that `image`. A new picture is sent first, to `POST /api/pin-images`;
+`pin-image-folder.ts` saves a small copy and answers with its name. Several can share a
+picture, so deleting a pin or folder leaves its file.
 
 ## How an area opens another map
 

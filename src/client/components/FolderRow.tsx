@@ -5,6 +5,7 @@ import { changeFolder, deleteFolder } from '../api';
 import { contentsText, placesToMoveTo } from '../folder-view';
 import { folderAddress } from '../navigation';
 import { FolderIcon } from './FolderIcon';
+import { FolderLookForm } from './FolderLookForm';
 import { LibraryRow } from './LibraryRow';
 
 interface FolderRowProps {
@@ -19,7 +20,7 @@ export function FolderRow({ folder, library, onChanged }: FolderRowProps) {
       kind="folder"
       name={folder.name}
       detail={contentsText(library, folder.id)}
-      picture={<FolderIcon />}
+      picture={<FolderIcon color={folder.color} image={folder.image} />}
       address={folderAddress(folder.id)}
       deleteNote="Nothing inside it is deleted. Its maps and folders move up a level."
       folderId={folder.parent}
@@ -28,6 +29,9 @@ export function FolderRow({ folder, library, onChanged }: FolderRowProps) {
       onMove={(parent) => changeFolder(folder.id, { parent })}
       onDelete={() => deleteFolder(folder.id)}
       onChanged={onChanged}
+      renderLookForm={(onDone) => (
+        <FolderLookForm folder={folder} onChanged={onChanged} onDone={onDone} />
+      )}
     />
   );
 }

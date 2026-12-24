@@ -1,22 +1,30 @@
 /**
- * Lets the DM choose how a pin looks: the standard pin, a picture added before on any map,
- * or a new one. A new picture joins the list, so it only has to be uploaded once.
+ * Lets the DM choose a picture for a pin or folder: the standard drawing, a picture added
+ * before for any of them, or a new one. A new picture joins the list, so it only has to be uploaded once.
  */
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { pinImageUrl, type ApiError } from '../../shared/api';
 import { addPinImage, usePinImages } from '../api';
-import { PICTURE_FILES, whyNotForAPin } from '../picked-file';
-import { PIN_SHAPE } from '../pin-icon';
+import { PICTURE_FILES, whyTooLarge } from '../picked-file';
 
-interface PinPicturePickerProps {
-  /** The picture the pin has now, or undefined for the standard pin. */
+interface PicturePickerProps {
+  /** What the standard drawing is called, such as "Standard pin". */
+  standardName: string;
+  standardDrawing: ReactNode;
+  /** The picture it has now, or undefined for the standard drawing. */
   current: string | undefined;
-  /** Saves the pin with this picture, or with the standard look if there is none. */
+  /** Saves this picture, or with the standard look if there is none. */
   onChoose: (image: string | undefined) => Promise<void>;
   onDone: () => void;
 }
 
-export function PinPicturePicker({ current, onChoose, onDone }: PinPicturePickerProps) {
+export function PicturePicker({
+  standardName,
+  standardDrawing,
+  current,
+  onChoose,
+  onDone,
+}: PicturePickerProps) {
   const saved = usePinImages();
   /** Pictures uploaded since the list was loaded. */
   const [justAdded, setJustAdded] = useState<string[]>([]);
@@ -51,7 +59,7 @@ export function PinPicturePicker({ current, onChoose, onDone }: PinPicturePicker
     const picture = picker.files?.[0];
     if (!picture) return;
 
-    const reason = whyNotForAPin(picture);
+    const reason = whyTooLarge(picture);
     if (reason) setErrorMessage(reason);
     else await save(() => uploadAndChoose(picture));
     picker.value = ''; // So choosing the same file again counts as a change.
@@ -60,19 +68,16 @@ export function PinPicturePicker({ current, onChoose, onDone }: PinPicturePicker
   return (
     <>
       <p className="tool-card__title">Choose a picture</p>
-      <div className="picture-list" role="group" aria-label="Pin pictures">
+      <div className="picture-list" role="group" aria-label="Pictures">
         <button
           type="button"
           className="picture-list__choice"
-          aria-label="Standard pin"
+          aria-label={standardName}
           aria-pressed={current === undefined}
           disabled={isSaving}
           onClick={() => void save(() => onChoose(undefined))}
         >
-          <svg className="map-pin" viewBox="0 0 28 38" height="34" aria-hidden="true">
-            <path d={PIN_SHAPE} />
-            <circle cx="14" cy="13" r="4.5" />
-          </svg>
+          {standardDrawing}
         </button>
         {images.map((image, index) => (
           <button
@@ -115,7 +120,7 @@ export function PinPicturePicker({ current, onChoose, onDone }: PinPicturePicker
         ref={filePicker}
         type="file"
         accept={PICTURE_FILES}
-        aria-label="New pin picture"
+        aria-label="New picture"
         hidden
         onChange={handleFileChosen}
       />

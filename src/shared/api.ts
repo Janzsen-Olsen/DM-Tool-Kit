@@ -22,7 +22,7 @@ export const API_ROUTES = {
   /** Tile pictures live under here. Build a full address with `tileUrl`. */
   tiles: '/api/tiles',
   /**
-   * The campaign's pin pictures, which every map shares. GET lists them. POST adds one:
+   * The campaign's small pictures, which all pins and folders share. GET lists them. POST adds one:
    * the picture is the request body. Build the address of one with `pinImageUrl`.
    */
   pinImages: '/api/pin-images',
@@ -45,7 +45,7 @@ export function mapPlaceUrl(id: string): string {
 }
 
 /**
- * The address of one folder. PATCH renames or moves it (see `ChangeFolderRequest`). DELETE
+ * The address of one folder. PATCH renames it, moves it or changes its look (see `ChangeFolderRequest`). DELETE
  * removes it and moves what was in it up a level.
  */
 export function folderUrl(id: string): string {
@@ -105,8 +105,8 @@ export interface AddFolderRequest {
   parent: string | null;
 }
 
-/** What the app sends to rename a folder or move it. Anything left out stays as it is. */
-export type ChangeFolderRequest = Partial<AddFolderRequest>;
+/** What the app sends to change a folder. Anything left out stays as it is. */
+export type ChangeFolderRequest = Partial<Omit<Folder, 'id'>>;
 
 /** What the app sends to save an area. Its id is already in the address. */
 export type SaveAreaRequest = WithoutId<Area>;

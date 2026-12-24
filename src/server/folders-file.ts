@@ -6,6 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { ChangeFolderRequest } from '../shared/api';
 import {
   CURRENT_FOLDERS_FORMAT_VERSION,
   folderPath,
@@ -54,13 +55,13 @@ export function addFolder(
 }
 
 /**
- * Renames a folder, moves it into another one, or both. Everything in it comes along.
+ * Renames a folder, moves it into another one or changes its look. What is in it comes along.
  * Returns false if either folder does not exist, or if it would end up inside itself.
  */
 export function changeFolder(
   campaignDir: string,
   id: string,
-  changes: { name?: string; parent?: string | null },
+  changes: ChangeFolderRequest,
 ): Promise<boolean> {
   return inTurn(async () => {
     const file = await readFoldersFile(campaignDir);
