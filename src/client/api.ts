@@ -5,13 +5,16 @@
 import { useEffect, useState } from 'react';
 import {
   API_ROUTES,
+  areaUrl,
   mapUrl,
   type ApiError,
   type CampaignResponse,
   type MapListResponse,
   type MapResponse,
   type RenameMapRequest,
+  type SaveAreaRequest,
 } from '../shared/api';
+import type { Area } from '../shared/map';
 
 /** What a component sees while data is on its way. */
 export type Loadable<T> =
@@ -100,4 +103,19 @@ export function renameMap(id: string, title: string): Promise<MapResponse> {
 /** Takes a map out of the campaign. If it fails, the promise rejects with an ApiError. */
 export async function deleteMap(id: string): Promise<void> {
   await requestJson(mapUrl(id), { method: 'DELETE' });
+}
+
+/** Saves a new or changed area. If it fails, the promise rejects with an ApiError. */
+export function saveArea(mapId: string, { id, ...area }: Area): Promise<MapResponse> {
+  const body: SaveAreaRequest = area;
+  return requestJson(areaUrl(mapId, id), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+/** Removes an area from its map. If it fails, the promise rejects with an ApiError. */
+export function deleteArea(mapId: string, areaId: string): Promise<MapResponse> {
+  return requestJson(areaUrl(mapId, areaId), { method: 'DELETE' });
 }

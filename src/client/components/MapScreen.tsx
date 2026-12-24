@@ -1,7 +1,7 @@
 /** The screen for one open map: a slim bar with the way back, and the map below it. */
 import { useMap } from '../api';
 import { HOME_ADDRESS } from '../navigation';
-import { MapViewer } from './MapViewer';
+import { MapWorkspace } from './MapWorkspace';
 import { StatusPanel } from './StatusPanel';
 
 export function MapScreen({ mapId }: { mapId: string }) {
@@ -24,7 +24,7 @@ export function MapScreen({ mapId }: { mapId: string }) {
           details={map.error.problems}
         />
       )}
-      {map.status === 'loaded' && <MapViewer map={map.data} />}
+      {map.status === 'loaded' && <MapWorkspace initialMap={map.data} />}
     </div>
   );
 }

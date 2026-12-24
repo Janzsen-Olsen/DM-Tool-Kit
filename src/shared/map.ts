@@ -12,8 +12,8 @@ import { z } from 'zod';
 /** Bumped only when the file format changes in a way old files need converting for. */
 export const CURRENT_MAP_FORMAT_VERSION = 1;
 
-/** Map ids become file names and web addresses, so only these characters are allowed. */
-const MAP_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** Ids become file names and web addresses, so only these characters are allowed. */
+const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** A plain file name with an ending we can open. No folders, so it cannot point elsewhere. */
 const IMAGE_NAME_PATTERN = /^[a-z0-9-]+\.(png|jpg|webp)$/;
@@ -21,11 +21,36 @@ const IMAGE_NAME_PATTERN = /^[a-z0-9-]+\.(png|jpg|webp)$/;
 /** The longest title a map can have, in characters. */
 export const MAX_TITLE_LENGTH = 120;
 
+/**
+ * A spot on the map, as a share of its width and height: 0 is the left or top edge and
+ * 1 is the right or bottom edge. Swapping in a larger export keeps every spot in place.
+ */
+const pointSchema = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+
+export type MapPoint = z.infer<typeof pointSchema>;
+
+/** The fewest points that enclose any space. */
+export const MIN_OUTLINE_POINTS = 3;
+
+/** A named part of a map that the DM can click. */
+export const areaSchema = z.object({
+  /** Permanent, like a map's id. Only unique within its own map. */
+  id: z.string().regex(ID_PATTERN, 'The area id may only use a-z, 0-9 and single dashes.'),
+  /** The name the DM sees. */
+  name: z.string().trim().min(1, 'The area needs a name.').max(MAX_TITLE_LENGTH),
+  /** How the area is marked. Pins are planned next. */
+  shape: z.literal('outline'),
+  /** The corners, in the order they were drawn. The last one joins up with the first. */
+  points: z.array(pointSchema).min(MIN_OUTLINE_POINTS, 'An outline needs 3 points or more.'),
+});
+
+export type Area = z.infer<typeof areaSchema>;
+
 export const mapSchema = z.object({
   /** Which version of this format the file was written in. */
   formatVersion: z.literal(CURRENT_MAP_FORMAT_VERSION),
   /** Permanent. Later features refer to a map by this id, so it never changes. */
-  id: z.string().regex(MAP_ID_PATTERN, 'The id may only use a-z, 0-9 and single dashes.'),
+  id: z.string().regex(ID_PATTERN, 'The id may only use a-z, 0-9 and single dashes.'),
   /** The name the DM sees. */
   title: z.string().trim().min(1, 'The map needs a title.').max(MAX_TITLE_LENGTH),
   /** The picture's file name inside the `maps/` folder. */
@@ -33,12 +58,14 @@ export const mapSchema = z.object({
   /** The picture's size in pixels. */
   width: z.number().int().positive(),
   height: z.number().int().positive(),
+  /** The clickable areas. Map files saved before areas existed have none. */
+  areas: z.array(areaSchema).default([]),
 });
 
 export type MapFile = z.infer<typeof mapSchema>;
 
 export function isMapId(text: string): boolean {
-  return MAP_ID_PATTERN.test(text);
+  return ID_PATTERN.test(text);
 }
 
 /** Tiles are squares this many pixels wide. */

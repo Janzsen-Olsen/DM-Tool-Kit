@@ -1,0 +1,98 @@
+/** Shown when an area is clicked: its name, and buttons to rename or delete it. */
+import { useState } from 'react';
+import type { ApiError } from '../../shared/api';
+import type { Area } from '../../shared/map';
+import { AreaNameForm } from './AreaNameForm';
+
+interface SelectedAreaCardProps {
+  area: Area;
+  onRename: (name: string) => Promise<void>;
+  onDelete: () => Promise<void>;
+}
+
+export function SelectedAreaCard({ area, onRename, onDelete }: SelectedAreaCardProps) {
+  const [mode, setMode] = useState<'viewing' | 'renaming' | 'deleting'>('viewing');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
+
+  async function handleRename(name: string) {
+    await onRename(name);
+    setMode('viewing');
+  }
+
+  async function handleDelete() {
+    setIsDeleting(true);
+    try {
+      await onDelete();
+    } catch (error) {
+      setErrorMessage((error as ApiError).message);
+      setIsDeleting(false);
+    }
+  }
+
+  return (
+    <section className="tool-card" aria-label={area.name}>
+      {mode === 'viewing' && (
+        <>
+          <h2 className="tool-card__name">{area.name}</h2>
+          <div className="tool-card__buttons">
+            <button
+              type="button"
+              className="button button--quiet"
+              onClick={() => setMode('renaming')}
+            >
+              Rename
+            </button>
+            <button
+              type="button"
+              className="button button--quiet"
+              onClick={() => setMode('deleting')}
+            >
+              Delete
+            </button>
+          </div>
+        </>
+      )}
+
+      {mode === 'renaming' && (
+        <AreaNameForm
+          label="Rename this area"
+          initialName={area.name}
+          backLabel="Cancel"
+          onSave={handleRename}
+          onBack={() => setMode('viewing')}
+        />
+      )}
+
+      {mode === 'deleting' && (
+        <>
+          <p className="tool-card__title">Delete “{area.name}”?</p>
+          <p className="tool-card__text">Its outline is erased for good. The map stays.</p>
+          {errorMessage && (
+            <p className="tool-card__error" role="alert">
+              {errorMessage}
+            </p>
+          )}
+          <div className="tool-card__buttons">
+            <button
+              type="button"
+              className="button button--danger"
+              disabled={isDeleting}
+              onClick={() => void handleDelete()}
+            >
+              Delete area
+            </button>
+            <button
+              type="button"
+              className="button button--quiet"
+              autoFocus
+              onClick={() => setMode('viewing')}
+            >
+              Keep it
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

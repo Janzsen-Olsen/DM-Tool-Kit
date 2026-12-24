@@ -5,7 +5,7 @@
  * both sides agree. If a route changes, change it here first.
  */
 import type { Campaign } from './campaign';
-import type { MapFile } from './map';
+import type { Area, MapFile } from './map';
 
 export const API_ROUTES = {
   /** Answers with the campaign from the open campaign folder. */
@@ -30,6 +30,14 @@ export function mapUrl(id: string): string {
   return `${API_ROUTES.maps}/${id}`;
 }
 
+/**
+ * The address of one area. PUT saves it, whether it is new or changed (see
+ * `SaveAreaRequest`), and DELETE removes it. Both answer with the whole map.
+ */
+export function areaUrl(mapId: string, areaId: string): string {
+  return `${mapUrl(mapId)}/areas/${areaId}`;
+}
+
 /** The address of one tile. The viewer passes `{z}`, `{y}` and `{x}` and fills them in. */
 export function tileUrl(
   mapId: string,
@@ -52,7 +60,10 @@ export interface RenameMapRequest {
   title: string;
 }
 
-/** The answer when opening one map, or after adding or renaming one. */
+/** What the app sends to save an area. Its id is already in the address. */
+export type SaveAreaRequest = Omit<Area, 'id'>;
+
+/** The answer when opening one map, or after adding or changing one. */
 export type MapResponse = MapFile;
 
 /** The answer from any route when something went wrong. */

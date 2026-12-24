@@ -21,11 +21,19 @@ subgraph src["src"]
       src_client_components_MapRow_tsx["MapRow.tsx"]
       src_client_components_MapThumbnail_tsx["MapThumbnail.tsx"]
       src_client_components_MapScreen_tsx["MapScreen.tsx"]
+      src_client_components_MapWorkspace_tsx["MapWorkspace.tsx"]
+      src_client_components_AreaNameForm_tsx["AreaNameForm.tsx"]
+      src_client_components_DrawingCard_tsx["DrawingCard.tsx"]
       src_client_components_MapViewer_tsx["MapViewer.tsx"]
+      src_client_components_AreaLayer_tsx["AreaLayer.tsx"]
+      src_client_components_OutlineDraftLayer_tsx["OutlineDraftLayer.tsx"]
+      src_client_components_SelectedAreaCard_tsx["SelectedAreaCard.tsx"]
       src_client_components_StatusPanel_tsx["StatusPanel.tsx"]
     end
     src_client_navigation_ts["navigation.ts"]
     src_client_picked_file_ts["picked-file.ts"]
+    src_client_outline_ts["outline.ts"]
+    src_client_map_position_ts["map-position.ts"]
     src_client_main_tsx["main.tsx"]
     subgraph src_client_styles["styles"]
       src_client_styles_global_css["global.css"]
@@ -51,6 +59,7 @@ src_client_App_tsx-->src_client_components_MapScreen_tsx
 src_client_App_tsx-->src_client_components_StatusPanel_tsx
 src_client_App_tsx-->src_client_navigation_ts
 src_client_api_ts-->src_shared_api_ts
+src_client_api_ts-->src_shared_map_ts
 src_shared_api_ts-->src_shared_campaign_ts
 src_shared_api_ts-->src_shared_map_ts
 src_client_components_AppHeader_tsx-->src_client_components_LogoMark_tsx
@@ -73,10 +82,34 @@ src_client_components_MapThumbnail_tsx-->src_shared_api_ts
 src_client_components_MapThumbnail_tsx-->src_shared_map_ts
 src_client_components_MapScreen_tsx-->src_client_api_ts
 src_client_components_MapScreen_tsx-->src_client_navigation_ts
-src_client_components_MapScreen_tsx-->src_client_components_MapViewer_tsx
+src_client_components_MapScreen_tsx-->src_client_components_MapWorkspace_tsx
 src_client_components_MapScreen_tsx-->src_client_components_StatusPanel_tsx
+src_client_components_MapWorkspace_tsx-->src_shared_map_ts
+src_client_components_MapWorkspace_tsx-->src_client_api_ts
+src_client_components_MapWorkspace_tsx-->src_client_outline_ts
+src_client_components_MapWorkspace_tsx-->src_client_components_AreaNameForm_tsx
+src_client_components_MapWorkspace_tsx-->src_client_components_DrawingCard_tsx
+src_client_components_MapWorkspace_tsx-->src_client_components_MapViewer_tsx
+src_client_components_MapWorkspace_tsx-->src_client_components_OutlineDraftLayer_tsx
+src_client_components_MapWorkspace_tsx-->src_client_components_SelectedAreaCard_tsx
+src_client_outline_ts-->src_shared_map_ts
+src_client_components_AreaNameForm_tsx-->src_shared_api_ts
+src_client_components_AreaNameForm_tsx-->src_shared_map_ts
+src_client_components_DrawingCard_tsx-->src_shared_map_ts
 src_client_components_MapViewer_tsx-->src_shared_api_ts
 src_client_components_MapViewer_tsx-->src_shared_map_ts
+src_client_components_MapViewer_tsx-->src_client_map_position_ts
+src_client_components_MapViewer_tsx-->src_client_components_AreaLayer_tsx
+src_client_components_MapViewer_tsx-->src_client_components_OutlineDraftLayer_tsx
+src_client_map_position_ts-->src_shared_map_ts
+src_client_components_AreaLayer_tsx-->src_shared_map_ts
+src_client_components_AreaLayer_tsx-->src_client_map_position_ts
+src_client_components_AreaLayer_tsx-->src_client_outline_ts
+src_client_components_OutlineDraftLayer_tsx-->src_shared_map_ts
+src_client_components_OutlineDraftLayer_tsx-->src_client_map_position_ts
+src_client_components_SelectedAreaCard_tsx-->src_shared_api_ts
+src_client_components_SelectedAreaCard_tsx-->src_shared_map_ts
+src_client_components_SelectedAreaCard_tsx-->src_client_components_AreaNameForm_tsx
 src_client_main_tsx-->src_client_App_tsx
 src_client_main_tsx-->src_client_styles_global_css
 src_server_app_ts-->src_shared_api_ts

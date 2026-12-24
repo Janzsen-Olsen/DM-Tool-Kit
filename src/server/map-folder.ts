@@ -2,7 +2,7 @@
  * Reads and writes the maps in a campaign folder.
  *
  *   maps/<id>.png    the picture, exactly as the DM added it (or .jpg, .webp)
- *   maps/<id>.json   its title and size (see src/shared/map.ts)
+ *   maps/<id>.json   its title, size and areas (see src/shared/map.ts)
  *   tiles/<id>/      cut from the picture by tile-maker.ts; remade if deleted
  *   deleted-maps/    the picture and map file of each map the DM deleted
  */
@@ -13,7 +13,13 @@ import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { MapListResponse } from '../shared/api';
-import { CURRENT_MAP_FORMAT_VERSION, isMapId, mapSchema, type MapFile } from '../shared/map';
+import {
+  CURRENT_MAP_FORMAT_VERSION,
+  isMapId,
+  mapSchema,
+  type Area,
+  type MapFile,
+} from '../shared/map';
 import { inspectPicture, makeTiles } from './tile-maker';
 
 const mapsDir = (campaignDir: string) => path.join(campaignDir, 'maps');
@@ -88,11 +94,34 @@ export async function renameMap(
   id: string,
   title: string,
 ): Promise<MapFile | undefined> {
-  const map = await findMap(campaignDir, id);
-  if (!map) return undefined;
-  const renamed = mapSchema.parse({ ...map, title });
-  await saveMapFile(campaignDir, renamed);
-  return renamed;
+  return changeMap(campaignDir, id, (map) => ({ ...map, title }));
+}
+
+/** Adds an area to a map, or replaces the one that has the same id. */
+export async function saveArea(
+  campaignDir: string,
+  mapId: string,
+  area: Area,
+): Promise<MapFile | undefined> {
+  return changeMap(campaignDir, mapId, (map) => {
+    const isNew = !map.areas.some(({ id }) => id === area.id);
+    const areas = isNew
+      ? [...map.areas, area]
+      : map.areas.map((existing) => (existing.id === area.id ? area : existing));
+    return { ...map, areas };
+  });
+}
+
+/** Removes an area from a map. Removing one that is already gone changes nothing. */
+export async function deleteArea(
+  campaignDir: string,
+  mapId: string,
+  areaId: string,
+): Promise<MapFile | undefined> {
+  return changeMap(campaignDir, mapId, (map) => ({
+    ...map,
+    areas: map.areas.filter(({ id }) => id !== areaId),
+  }));
 }
 
 /**
@@ -113,6 +142,29 @@ export async function deleteMap(campaignDir: string, id: string): Promise<boolea
   }
   await rm(path.join(tilesDir(campaignDir), id), { recursive: true, force: true });
   return true;
+}
+
+/** Settles when the most recent change to a map file has finished. */
+let latestChange: Promise<unknown> = Promise.resolve();
+
+/**
+ * Reads a map file, changes it and saves it. Changes wait their turn, so two made at
+ * nearly the same moment are both kept. Returns undefined if there is no such map.
+ */
+function changeMap(
+  campaignDir: string,
+  id: string,
+  change: (map: MapFile) => MapFile,
+): Promise<MapFile | undefined> {
+  const work = latestChange.then(async () => {
+    const map = await findMap(campaignDir, id);
+    if (!map) return undefined;
+    const changed = mapSchema.parse(change(map));
+    await saveMapFile(campaignDir, changed);
+    return changed;
+  });
+  latestChange = work.catch(() => undefined); // One failed save must not block the next.
+  return work;
 }
 
 /** Reads a map file, or returns undefined if there is no map with that id. */
