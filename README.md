@@ -74,6 +74,26 @@ A campaign folder needs a `campaign.json` file at its top, like this one:
 | `npm run check:licenses` | Checks every package's licence is allowed                |
 | `npm run graph`          | Redraws [the dependency graph](docs/dependency-graph.md) |
 
+### Searching the code by meaning
+
+`npm run search` finds the files that answer a question, even when they use different
+words. It runs a small free model on your own computer, so it costs nothing and sends
+nothing anywhere. It is a helper for people and AI assistants working on the code, and
+is not part of the app.
+
+```sh
+npm run search:install                              # once; about 600 MB of tools
+npm run search -- "where is the campaign file read?"
+```
+
+The first search downloads the model (about 25 MB) and builds the index, which takes a
+minute. After that each search updates the index for changed files and takes seconds,
+with no internet needed.
+
+`npm run check:search` checks that the search still works: every file must be in the
+index, and each test question in `tools/code-search/src/questions.json` must find its
+expected file in the top five results. When a search misses, add the question there.
+
 Before changing anything, read:
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): the parts of the app and how they connect

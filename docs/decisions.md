@@ -48,3 +48,18 @@ or Python-2.0. Checked by `npm run check:licenses`.
 
 The app uses fonts already on the computer, so it looks the same with no internet and
 ships no font files with their own licences.
+
+## 9. Code search runs a local model, in its own package (2026-12-23)
+
+Searching code and docs by meaning uses all-MiniLM-L6-v2 (Apache-2.0), run on the
+developer's computer with Transformers.js (Apache-2.0). No Claude tokens and no
+internet after the first download. It lives in `tools/code-search/` with its own
+packages because the model library is about 600 MB, and most contributors and the app
+itself never need it.
+
+That library brings in sharp's libvips binaries (LGPL-3.0). This is acceptable because
+the tool is never shipped; the app's own licence check (`npm run check:licenses`)
+covers only the app's packages. Revisit if Step 1's own use of sharp needs it.
+
+The index is a plain JSON file and the search compares every chunk. That is instant at
+this size; switch to a vector database only if searches become slow.

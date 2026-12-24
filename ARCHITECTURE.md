@@ -68,6 +68,23 @@ Files carry a `formatVersion`. Bump it only for changes old files must be conver
 3. `src/server/app.ts` calls `loadCampaign()`, which reads and checks `campaign.json`.
 4. The app shows the campaign, or a plain-English list of what is wrong with the file.
 
+## Developer tools
+
+`tools/code-search/` searches the code and docs by meaning (`npm run search`). It has
+its own `package.json`, so its large model library is installed only by those who use
+it (`npm run search:install`) and never reaches the app. Its files:
+
+| File                  | Owns                                                     |
+| --------------------- | -------------------------------------------------------- |
+| `src/files.ts`        | Which files are indexed                                  |
+| `src/chunks.ts`       | Cutting files into overlapping pieces the model can read |
+| `src/embedder.ts`     | The local model that turns text into vectors             |
+| `src/search-index.ts` | Updating, saving and ranking the index                   |
+| `src/cli.ts`          | `npm run search`                                         |
+| `src/check.ts`        | `npm run check:search`, using `src/questions.json`       |
+
+The model and index are saved in `tools/code-search/.cache/`, which is not committed.
+
 ## Ports and settings
 
 | Setting        | Default            | Meaning                                      |

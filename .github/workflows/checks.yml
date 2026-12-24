@@ -28,3 +28,28 @@ jobs:
             exit 1
           }
       - run: npm run build
+
+  code-search:
+    # The search helper for code and docs. Separate from the app's checks because it
+    # downloads a small model the first time.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tools/code-search/package-lock.json
+      - run: npm ci
+      - run: npm run search:install
+      - name: Reuse the downloaded model
+        uses: actions/cache@v4
+        with:
+          path: tools/code-search/.cache/models
+          key: code-search-model-${{ hashFiles('tools/code-search/src/embedder.ts') }}
+      - name: Types
+        run: npx tsc -p tools/code-search
+      - name: Every file is indexed and every test question finds its answer
+        run: npm run check:search
