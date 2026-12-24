@@ -25,6 +25,7 @@ subgraph src["src"]
       src_client_components_PicturePicker_tsx["PicturePicker.tsx"]
       src_client_components_LibraryRow_tsx["LibraryRow.tsx"]
       src_client_components_MoveForm_tsx["MoveForm.tsx"]
+      src_client_components_RowMenu_tsx["RowMenu.tsx"]
       src_client_components_FolderTrail_tsx["FolderTrail.tsx"]
       src_client_components_MapRow_tsx["MapRow.tsx"]
       src_client_components_MapThumbnail_tsx["MapThumbnail.tsx"]
@@ -127,6 +128,7 @@ src_client_components_LibraryRow_tsx-->src_shared_api_ts
 src_client_components_LibraryRow_tsx-->src_shared_map_ts
 src_client_components_LibraryRow_tsx-->src_client_folder_view_ts
 src_client_components_LibraryRow_tsx-->src_client_components_MoveForm_tsx
+src_client_components_LibraryRow_tsx-->src_client_components_RowMenu_tsx
 src_client_components_MoveForm_tsx-->src_client_folder_view_ts
 src_client_components_FolderTrail_tsx-->src_shared_folders_ts
 src_client_components_FolderTrail_tsx-->src_client_folder_view_ts

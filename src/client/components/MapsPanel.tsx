@@ -81,7 +81,7 @@ export function MapsPanel({ openFolderId }: MapsPanelProps) {
           <p className="empty-state__title">{folderId ? 'This folder is empty' : 'No maps yet'}</p>
           <p className="empty-state__text">
             {folderId
-              ? 'Maps you add here go in this folder. To bring in one you already have, choose “Move” beside it.'
+              ? 'Maps you add here go in this folder. To bring in one you already have, choose “Move” from its three dots.'
               : 'Export a map from Wonderdraft or Dungeondraft as an image, then choose “Add map”.'}
           </p>
         </div>

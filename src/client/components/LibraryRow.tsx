@@ -1,12 +1,13 @@
 /**
- * One row in the list, for a map or a folder: a link that opens it, and buttons to rename,
- * move or delete it. `MapRow` and `FolderRow` say what those do.
+ * One row in the list, for a map or a folder: a link that opens it, and a menu to
+ * rename, move or delete it. `MapRow` and `FolderRow` say what those do.
  */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { ApiError } from '../../shared/api';
 import { MAX_TITLE_LENGTH } from '../../shared/map';
 import type { Place } from '../folder-view';
 import { MoveForm } from './MoveForm';
+import { RowMenu, type MenuAction } from './RowMenu';
 
 interface LibraryRowProps {
   kind: 'map' | 'folder';
@@ -52,7 +53,11 @@ export function LibraryRow({
   const [newName, setNewName] = useState(name);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
-  const canMove = places.length > 1;
+
+  const actions: MenuAction[] = [{ label: 'Rename', onChoose: startRenaming }];
+  if (renderLookForm) actions.push({ label: 'Customize', onChoose: () => setMode('styling') });
+  if (places.length > 1) actions.push({ label: 'Move', onChoose: () => setMode('moving') });
+  actions.push({ label: 'Delete', onChoose: () => setMode('deleting') });
 
   function startRenaming() {
     setNewName(name);
@@ -91,44 +96,7 @@ export function LibraryRow({
             <span className="map-list__title">{name}</span>
             <span className="map-list__size">{detail}</span>
           </a>
-          <div className="map-list__actions">
-            {renderLookForm && (
-              <button
-                type="button"
-                className="button button--quiet"
-                aria-label={`Customize ${name}`}
-                onClick={() => setMode('styling')}
-              >
-                Customize
-              </button>
-            )}
-            <button
-              type="button"
-              className="button button--quiet"
-              aria-label={`Rename ${name}`}
-              onClick={startRenaming}
-            >
-              Rename
-            </button>
-            {canMove && (
-              <button
-                type="button"
-                className="button button--quiet"
-                aria-label={`Move ${name}`}
-                onClick={() => setMode('moving')}
-              >
-                Move
-              </button>
-            )}
-            <button
-              type="button"
-              className="button button--quiet"
-              aria-label={`Delete ${name}`}
-              onClick={() => setMode('deleting')}
-            >
-              Delete
-            </button>
-          </div>
+          <RowMenu name={name} actions={actions} />
         </>
       )}
 
