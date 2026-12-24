@@ -54,7 +54,7 @@ ships no font files with their own licences.
 Searching code and docs by meaning uses all-MiniLM-L6-v2 (Apache-2.0), run on the
 developer's computer with Transformers.js (Apache-2.0). No Claude tokens and no
 internet after the first download. It lives in `tools/code-search/` with its own
-packages because the model library is about 600 MB, and most contributors and the app
+packages because the model library is about 800 MB, and most contributors and the app
 itself never need it.
 
 That library brings in sharp's libvips binaries (LGPL-3.0). This is acceptable because

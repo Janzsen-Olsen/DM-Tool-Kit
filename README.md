@@ -82,7 +82,7 @@ nothing anywhere. It is a helper for people and AI assistants working on the cod
 is not part of the app.
 
 ```sh
-npm run search:install                              # once; about 600 MB of tools
+npm run search:install                              # once; about 800 MB of tools
 npm run search -- "where is the campaign file read?"
 ```
 
