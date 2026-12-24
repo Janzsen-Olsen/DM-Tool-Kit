@@ -1,5 +1,5 @@
 /**
- * Rules for which parts of the code may use which.
+ * Import rules: which parts of the code may import from which other parts.
  *
  * `npm run check:deps` fails if any rule below is broken, and `npm run graph` draws
  * the current connections into docs/dependency-graph.md.

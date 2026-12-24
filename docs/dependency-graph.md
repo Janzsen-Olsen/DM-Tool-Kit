@@ -18,6 +18,7 @@ subgraph src["src"]
       src_client_components_CampaignOverview_tsx["CampaignOverview.tsx"]
       src_client_components_MapsPanel_tsx["MapsPanel.tsx"]
       src_client_components_AddMapButton_tsx["AddMapButton.tsx"]
+      src_client_components_MapRow_tsx["MapRow.tsx"]
       src_client_components_MapThumbnail_tsx["MapThumbnail.tsx"]
       src_client_components_MapScreen_tsx["MapScreen.tsx"]
       src_client_components_MapViewer_tsx["MapViewer.tsx"]
@@ -56,14 +57,18 @@ src_client_components_AppHeader_tsx-->src_client_components_LogoMark_tsx
 src_client_components_CampaignOverview_tsx-->src_shared_campaign_ts
 src_client_components_CampaignOverview_tsx-->src_client_components_MapsPanel_tsx
 src_client_components_MapsPanel_tsx-->src_client_api_ts
-src_client_components_MapsPanel_tsx-->src_client_navigation_ts
 src_client_components_MapsPanel_tsx-->src_client_components_AddMapButton_tsx
 src_client_components_MapsPanel_tsx-->src_client_components_LogoMark_tsx
-src_client_components_MapsPanel_tsx-->src_client_components_MapThumbnail_tsx
+src_client_components_MapsPanel_tsx-->src_client_components_MapRow_tsx
 src_client_components_AddMapButton_tsx-->src_shared_api_ts
 src_client_components_AddMapButton_tsx-->src_client_api_ts
 src_client_components_AddMapButton_tsx-->src_client_navigation_ts
 src_client_components_AddMapButton_tsx-->src_client_picked_file_ts
+src_client_components_MapRow_tsx-->src_shared_api_ts
+src_client_components_MapRow_tsx-->src_shared_map_ts
+src_client_components_MapRow_tsx-->src_client_api_ts
+src_client_components_MapRow_tsx-->src_client_navigation_ts
+src_client_components_MapRow_tsx-->src_client_components_MapThumbnail_tsx
 src_client_components_MapThumbnail_tsx-->src_shared_api_ts
 src_client_components_MapThumbnail_tsx-->src_shared_map_ts
 src_client_components_MapScreen_tsx-->src_client_api_ts
@@ -75,6 +80,7 @@ src_client_components_MapViewer_tsx-->src_shared_map_ts
 src_client_main_tsx-->src_client_App_tsx
 src_client_main_tsx-->src_client_styles_global_css
 src_server_app_ts-->src_shared_api_ts
+src_server_app_ts-->src_shared_map_ts
 src_server_app_ts-->src_server_campaign_folder_ts
 src_server_app_ts-->src_server_map_folder_ts
 src_server_campaign_folder_ts-->src_shared_campaign_ts

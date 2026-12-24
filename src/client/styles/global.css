@@ -283,6 +283,31 @@ p {
   cursor: progress;
 }
 
+.button--quiet {
+  color: var(--color-text-muted);
+  background: transparent;
+}
+
+.button--quiet:hover {
+  color: var(--color-text);
+  background: var(--color-border);
+}
+
+.button--danger {
+  background: var(--color-error);
+}
+
+.text-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
@@ -326,17 +351,58 @@ p {
   border-top: 1px solid var(--color-border);
 }
 
-.map-list__link {
+.map-list__row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.map-list__row:hover {
+  background: var(--color-surface-raised);
+}
+
+.map-list__row:last-child {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.map-list__link,
+.map-list__form {
+  display: flex;
+  flex: 1;
   align-items: center;
   gap: var(--space-4);
+  min-width: 0;
   padding: var(--space-3) var(--space-6);
+}
+
+.map-list__link {
   color: inherit;
   text-decoration: none;
 }
 
-.map-list__link:hover {
-  background: var(--color-surface-raised);
+.map-list__actions {
+  display: flex;
+  padding-right: var(--space-4);
+}
+
+.map-list__question {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.map-list__question span {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.map-list__error {
+  width: 100%;
+  padding: 0 var(--space-6) var(--space-3);
+  font-size: 14px;
+  color: var(--color-error);
 }
 
 .map-thumbnail {
@@ -364,6 +430,26 @@ p {
 .map-list__size {
   font-size: 13px;
   color: var(--color-text-muted);
+}
+
+/* In a narrow window the buttons go below the map's name instead of squashing it. */
+@media (max-width: 640px) {
+  .map-list__link {
+    flex-basis: 100%;
+  }
+
+  .map-list__form {
+    flex-wrap: wrap;
+  }
+
+  .map-list__form .text-input,
+  .map-list__question {
+    flex-basis: 60%;
+  }
+
+  .map-list__actions {
+    padding: 0 var(--space-4) var(--space-2);
+  }
 }
 
 /* ---------- An open map ---------- */

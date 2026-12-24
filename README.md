@@ -16,8 +16,8 @@ begins.
 | Step | What it adds                                                      | Status      |
 | ---- | ----------------------------------------------------------------- | ----------- |
 | 0    | Foundation: app skeleton, automatic checks, docs, sample campaign | Done        |
-| 1    | Show one map: import an image, pan and zoom                       | In progress |
-| 2    | Clickable areas: draw pins and outlines, name them, save them     | Planned     |
+| 1    | Show one map: import an image, pan and zoom                       | Done        |
+| 2    | Clickable areas: draw pins and outlines, name them, save them     | In progress |
 | 3    | Layers: an area opens another map; breadcrumbs lead back up       | Planned     |
 | 4    | Show mode: fullscreen on the TV or projector, controls hidden     | Planned     |
 
@@ -55,7 +55,8 @@ The app takes PNG, JPG and WebP images. A `.wonderdraft_map` file is Wonderdraft
 project file, not a picture: open it in Wonderdraft, press Ctrl+E to export a PNG, and add
 that.
 
-Maps you add are saved in that folder, under `maps/`. Use your own folder for a real
+Maps you add are saved in that folder, under `maps/`. A map you delete in the app moves to
+`deleted-maps/`; to bring it back, move both its files into `maps/` again. Use your own folder for a real
 campaign; the sample one is only for trying things out.
 
 A campaign folder needs a `campaign.json` file at its top, like this one:

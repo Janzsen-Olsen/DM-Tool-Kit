@@ -10,6 +10,7 @@ import {
   type CampaignResponse,
   type MapListResponse,
   type MapResponse,
+  type RenameMapRequest,
 } from '../shared/api';
 
 /** What a component sees while data is on its way. */
@@ -35,8 +36,11 @@ async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
   return body as T;
 }
 
-/** Loads an address once, when the component first appears. */
-function useLoaded<T>(url: string): Loadable<T> {
+/**
+ * Loads an address when the component first appears, and again each time `version`
+ * changes. The old data stays on screen until the new data arrives.
+ */
+function useLoaded<T>(url: string, version = 0): Loadable<T> {
   const [state, setState] = useState<Loadable<T>>({ status: 'loading' });
 
   useEffect(() => {
@@ -52,7 +56,7 @@ function useLoaded<T>(url: string): Loadable<T> {
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, version]);
 
   return state;
 }
@@ -61,8 +65,13 @@ export function useCampaign(): Loadable<CampaignResponse> {
   return useLoaded(API_ROUTES.campaign);
 }
 
-export function useMaps(): Loadable<MapListResponse> {
-  return useLoaded(API_ROUTES.maps);
+/** The campaign's maps. Call `reload` after changing one. */
+export function useMaps(): { list: Loadable<MapListResponse>; reload: () => void } {
+  const [version, setVersion] = useState(0);
+  return {
+    list: useLoaded(API_ROUTES.maps, version),
+    reload: () => setVersion((current) => current + 1),
+  };
 }
 
 export function useMap(id: string): Loadable<MapResponse> {
@@ -76,4 +85,19 @@ export function addMap(title: string, picture: File): Promise<MapResponse> {
     headers: { 'Content-Type': 'application/octet-stream' },
     body: picture,
   });
+}
+
+/** Changes a map's title. If it fails, the promise rejects with an ApiError. */
+export function renameMap(id: string, title: string): Promise<MapResponse> {
+  const body: RenameMapRequest = { title };
+  return requestJson(mapUrl(id), {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+/** Takes a map out of the campaign. If it fails, the promise rejects with an ApiError. */
+export async function deleteMap(id: string): Promise<void> {
+  await requestJson(mapUrl(id), { method: 'DELETE' });
 }

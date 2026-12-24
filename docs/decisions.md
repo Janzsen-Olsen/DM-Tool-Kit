@@ -87,3 +87,9 @@ art to draw, and where. The art itself is not in the file and belongs to Wonderd
 we could not show the map as it looks without copying it. The app offers these files in
 its file window only to explain how to export a PNG. The positions of labels and symbols
 can be read, which could one day suggest clickable areas.
+
+## 13. Deleting a map keeps its files (2026-12-24)
+
+Deleting moves the picture and map file to `deleted-maps/` in the campaign folder. A DM
+may have hours of work in a map and no backup, so one wrong click must not lose it. The
+cost is disk space; the folder can be emptied by hand at any time.

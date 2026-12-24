@@ -18,13 +18,16 @@ const MAP_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** A plain file name with an ending we can open. No folders, so it cannot point elsewhere. */
 const IMAGE_NAME_PATTERN = /^[a-z0-9-]+\.(png|jpg|webp)$/;
 
+/** The longest title a map can have, in characters. */
+export const MAX_TITLE_LENGTH = 120;
+
 export const mapSchema = z.object({
   /** Which version of this format the file was written in. */
   formatVersion: z.literal(CURRENT_MAP_FORMAT_VERSION),
   /** Permanent. Later features refer to a map by this id, so it never changes. */
   id: z.string().regex(MAP_ID_PATTERN, 'The id may only use a-z, 0-9 and single dashes.'),
   /** The name the DM sees. */
-  title: z.string().trim().min(1, 'The map needs a title.').max(120),
+  title: z.string().trim().min(1, 'The map needs a title.').max(MAX_TITLE_LENGTH),
   /** The picture's file name inside the `maps/` folder. */
   image: z.string().regex(IMAGE_NAME_PATTERN, 'The image must be a .png, .jpg or .webp file name.'),
   /** The picture's size in pixels. */

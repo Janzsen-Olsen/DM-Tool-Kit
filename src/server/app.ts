@@ -14,12 +14,19 @@ import {
   type ApiError,
   type CampaignResponse,
   type MapResponse,
+  type RenameMapRequest,
 } from '../shared/api';
+import { MAX_TITLE_LENGTH } from '../shared/map';
 import { loadCampaign } from './campaign-folder';
-import { addMap, listMaps, openMap, tilesDir } from './map-folder';
+import { addMap, deleteMap, listMaps, openMap, renameMap, tilesDir } from './map-folder';
 
 /** The largest picture file the app will take: 1 GB. */
 const MAX_UPLOAD_BYTES = 1024 ** 3;
+
+/** A title must have at least one character that is not a space. */
+const TITLE_RULE = { type: 'string', pattern: '\\S', maxLength: MAX_TITLE_LENGTH };
+
+const MAP_NOT_FOUND: ApiError = { message: 'That map is not in this campaign.' };
 
 export interface AppOptions {
   /** The campaign folder to read from. */
@@ -50,12 +57,30 @@ export function buildApp(options: AppOptions): FastifyInstance {
 
   app.get<{ Params: { id: string } }>(mapUrl(':id'), async (request, reply) => {
     const map = await openMap(options.campaignDir, request.params.id);
-    if (!map) {
-      const error: ApiError = { message: 'That map is not in this campaign.' };
-      return reply.code(404).send(error);
-    }
+    if (!map) return reply.code(404).send(MAP_NOT_FOUND);
     const body: MapResponse = map;
     return body;
+  });
+
+  app.patch<{ Params: { id: string }; Body: RenameMapRequest }>(
+    mapUrl(':id'),
+    {
+      schema: {
+        body: { type: 'object', required: ['title'], properties: { title: TITLE_RULE } },
+      },
+    },
+    async (request, reply) => {
+      const map = await renameMap(options.campaignDir, request.params.id, request.body.title);
+      if (!map) return reply.code(404).send(MAP_NOT_FOUND);
+      const body: MapResponse = map;
+      return body;
+    },
+  );
+
+  app.delete<{ Params: { id: string } }>(mapUrl(':id'), async (request, reply) => {
+    const wasDeleted = await deleteMap(options.campaignDir, request.params.id);
+    if (!wasDeleted) return reply.code(404).send(MAP_NOT_FOUND);
+    return reply.code(204).send();
   });
 
   // Hand uploads over as a stream, so a huge map is never held in memory whole.
@@ -71,7 +96,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
         querystring: {
           type: 'object',
           required: ['title'],
-          properties: { title: { type: 'string', pattern: '\\S', maxLength: 120 } },
+          properties: { title: TITLE_RULE },
         },
       },
     },

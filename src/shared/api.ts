@@ -22,7 +22,10 @@ export const API_ROUTES = {
 /** The answer from `API_ROUTES.campaign` when the campaign loaded. */
 export type CampaignResponse = Campaign;
 
-/** The address of one map, ready to view. */
+/**
+ * The address of one map. GET opens it, PATCH renames it (see `RenameMapRequest`) and
+ * DELETE takes it out of the campaign.
+ */
 export function mapUrl(id: string): string {
   return `${API_ROUTES.maps}/${id}`;
 }
@@ -44,7 +47,12 @@ export interface MapListResponse {
   problems: string[];
 }
 
-/** The answer when opening one map, or after adding one. */
+/** What the app sends to rename a map. The answer is a `MapResponse`. */
+export interface RenameMapRequest {
+  title: string;
+}
+
+/** The answer when opening one map, or after adding or renaming one. */
 export type MapResponse = MapFile;
 
 /** The answer from any route when something went wrong. */
