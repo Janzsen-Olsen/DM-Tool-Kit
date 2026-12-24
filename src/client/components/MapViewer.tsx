@@ -12,7 +12,7 @@ import { tileUrl } from '../../shared/api';
 import { fullSizeZoom, TILE_SIZE, type MapFile, type MapPoint } from '../../shared/map';
 import { fromLeaflet } from '../map-position';
 import { AreaLayer } from './AreaLayer';
-import { OutlineDraftLayer, type OutlineDraft } from './OutlineDraftLayer';
+import { DraftLayer, type AreaDraft } from './DraftLayer';
 
 /** How many levels past full size the DM may zoom in. Each level doubles the size. */
 const EXTRA_ZOOM_LEVELS = 2;
@@ -22,11 +22,12 @@ interface MapViewerProps {
   selectedAreaId: string | undefined;
   /** False hides the areas until the mouse is over one. They can be clicked either way. */
   areasShown: boolean;
-  /** The outline being traced, if any. */
-  draft: OutlineDraft | undefined;
+  /** The area being added, if any. */
+  draft: AreaDraft | undefined;
   onAreaClick: (areaId: string) => void;
   /** Called for a click on the map itself, not on an area. */
   onMapClick: (point: MapPoint) => void;
+  /** Called when the DM joins up the outline being traced. */
   onDraftClose: () => void;
 }
 
@@ -40,7 +41,7 @@ export function MapViewer({
   onDraftClose,
 }: MapViewerProps) {
   const [viewer, setViewer] = useState<Leaflet.Map>();
-  const isDrawing = draft !== undefined && !draft.isClosed;
+  const isPlacing = draft !== undefined && !draft.isPlaced;
 
   // Depends only on the picture, so saving an area does not reset the DM's zoom.
   const { id, width, height } = map;
@@ -68,21 +69,21 @@ export function MapViewer({
     };
   }, [viewer]);
 
-  // Two quick clicks while drawing are two points, not a zoom.
+  // Two quick clicks while tracing are two points, not a zoom.
   useEffect(() => {
-    if (!viewer || !isDrawing) return;
+    if (!viewer || !isPlacing) return;
     viewer.doubleClickZoom.disable();
     return () => {
       viewer.doubleClickZoom.enable();
     };
-  }, [viewer, isDrawing]);
+  }, [viewer, isPlacing]);
 
   return (
     <>
       <div
         ref={startViewer}
         className="map-viewer"
-        data-drawing={isDrawing}
+        data-placing={isPlacing}
         data-areas-shown={areasShown}
         role="region"
         aria-label={map.title}
@@ -97,7 +98,7 @@ export function MapViewer({
         />
       )}
       {viewer && draft && (
-        <OutlineDraftLayer viewer={viewer} map={map} draft={draft} onClose={onDraftClose} />
+        <DraftLayer viewer={viewer} map={map} draft={draft} onClose={onDraftClose} />
       )}
     </>
   );

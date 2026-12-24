@@ -172,6 +172,13 @@ describe('areas', () => {
     expect(await savedAreas(map.id)).toEqual([]);
   });
 
+  it('saves a pin', async () => {
+    const map = await addTown();
+    const pin = { name: 'The Old Mill', shape: 'pin', points: [{ x: 0.5, y: 0.25 }] };
+    expect((await save(map.id, 'area-1', pin)).statusCode).toBe(200);
+    expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...pin }]);
+  });
+
   it('keeps every change when several arrive at once', async () => {
     const map = await addTown();
     const ids = ['area-1', 'area-2', 'area-3', 'area-4'];

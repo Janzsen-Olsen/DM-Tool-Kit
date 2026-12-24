@@ -32,6 +32,13 @@ describe('mapSchema', () => {
     expect(mapSchema.parse(olderMap).areas).toEqual([]);
   });
 
+  it('takes a pin with exactly one point', () => {
+    const pin = { id: 'area-2', name: 'Riverton', shape: 'pin', points: [{ x: 0.3, y: 0.4 }] };
+    expect(mapSchema.safeParse({ ...validMap, areas: [pin] }).success).toBe(true);
+    const twoPoints = { ...pin, points: [...pin.points, ...pin.points] };
+    expect(mapSchema.safeParse({ ...validMap, areas: [twoPoints] }).success).toBe(false);
+  });
+
   it('refuses an area that lies outside the map', () => {
     const [area] = validMap.areas;
     const points = [{ x: 1.5, y: 0 }, ...(area?.points ?? [])];

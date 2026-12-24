@@ -32,17 +32,31 @@ export type MapPoint = z.infer<typeof pointSchema>;
 /** The fewest points that enclose any space. */
 export const MIN_OUTLINE_POINTS = 3;
 
-/** A named part of a map that the DM can click. */
-export const areaSchema = z.object({
+/** What every area has, however it is marked. */
+const areaBasics = {
   /** Permanent, like a map's id. Only unique within its own map. */
   id: z.string().regex(ID_PATTERN, 'The area id may only use a-z, 0-9 and single dashes.'),
   /** The name the DM sees. */
   name: z.string().trim().min(1, 'The area needs a name.').max(MAX_TITLE_LENGTH),
-  /** How the area is marked. Pins are planned next. */
-  shape: z.literal('outline'),
-  /** The corners, in the order they were drawn. The last one joins up with the first. */
-  points: z.array(pointSchema).min(MIN_OUTLINE_POINTS, 'An outline needs 3 points or more.'),
-});
+};
+
+/** A named part of a map that the DM can click, marked in one of two ways. */
+export const areaSchema = z.discriminatedUnion('shape', [
+  z.object({
+    ...areaBasics,
+    /** A traced border, for places with a size, such as a kingdom. */
+    shape: z.literal('outline'),
+    /** The corners, in the order they were drawn. The last one joins up with the first. */
+    points: z.array(pointSchema).min(MIN_OUTLINE_POINTS, 'An outline needs 3 points or more.'),
+  }),
+  z.object({
+    ...areaBasics,
+    /** A marker on one spot, such as a city or a mountain. */
+    shape: z.literal('pin'),
+    /** The one spot the pin's tip touches. */
+    points: z.array(pointSchema).length(1, 'A pin needs exactly 1 point.'),
+  }),
+]);
 
 export type Area = z.infer<typeof areaSchema>;
 

@@ -1,4 +1,4 @@
-/** Shown when an area is clicked: its name, and buttons to rename or delete it. */
+/** Shown when an area or pin is clicked: its name, and buttons to rename or delete it. */
 import { useState } from 'react';
 import type { ApiError } from '../../shared/api';
 import type { Area } from '../../shared/map';
@@ -11,6 +11,7 @@ interface SelectedAreaCardProps {
 }
 
 export function SelectedAreaCard({ area, onRename, onDelete }: SelectedAreaCardProps) {
+  const isPin = area.shape === 'pin';
   const [mode, setMode] = useState<'viewing' | 'renaming' | 'deleting'>('viewing');
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -56,7 +57,7 @@ export function SelectedAreaCard({ area, onRename, onDelete }: SelectedAreaCardP
 
       {mode === 'renaming' && (
         <AreaNameForm
-          label="Rename this area"
+          label={isPin ? 'Rename this pin' : 'Rename this area'}
           initialName={area.name}
           backLabel="Cancel"
           onSave={handleRename}
@@ -67,7 +68,9 @@ export function SelectedAreaCard({ area, onRename, onDelete }: SelectedAreaCardP
       {mode === 'deleting' && (
         <>
           <p className="tool-card__title">Delete “{area.name}”?</p>
-          <p className="tool-card__text">Its outline is erased for good. The map stays.</p>
+          <p className="tool-card__text">
+            {isPin ? 'The pin' : 'Its outline'} is erased for good. The map stays.
+          </p>
           {errorMessage && (
             <p className="tool-card__error" role="alert">
               {errorMessage}
@@ -80,7 +83,7 @@ export function SelectedAreaCard({ area, onRename, onDelete }: SelectedAreaCardP
               disabled={isDeleting}
               onClick={() => void handleDelete()}
             >
-              Delete area
+              Delete {isPin ? 'pin' : 'area'}
             </button>
             <button
               type="button"
