@@ -1,25 +1,27 @@
-/** Draws the outline the DM is tracing, before it is saved. */
+/** Draws the area the DM is adding, before it is saved: an outline or a pin. */
 import Leaflet from 'leaflet';
 import { useEffect, useEffectEvent } from 'react';
-import { MIN_OUTLINE_POINTS, type MapFile, type MapPoint } from '../../shared/map';
+import { MIN_OUTLINE_POINTS, type Area, type MapFile, type MapPoint } from '../../shared/map';
 import { toLeaflet } from '../map-position';
+import { pinIcon } from '../pin-icon';
 
-/** The outline being traced. */
-export interface OutlineDraft {
+/** The area being added. */
+export interface AreaDraft {
+  shape: Area['shape'];
   points: MapPoint[];
-  /** True once the outline is joined up and only needs a name. */
-  isClosed: boolean;
+  /** True once the outline is joined up, or the pin is placed, and it only needs a name. */
+  isPlaced: boolean;
 }
 
-interface OutlineDraftLayerProps {
+interface DraftLayerProps {
   viewer: Leaflet.Map;
   map: MapFile;
-  draft: OutlineDraft;
+  draft: AreaDraft;
   /** Called when the DM clicks the first point again to finish. */
   onClose: () => void;
 }
 
-export function OutlineDraftLayer({ viewer, map, draft, onClose }: OutlineDraftLayerProps) {
+export function DraftLayer({ viewer, map, draft, onClose }: DraftLayerProps) {
   const handleClose = useEffectEvent(onClose);
 
   useEffect(() => {
@@ -31,7 +33,11 @@ export function OutlineDraftLayer({ viewer, map, draft, onClose }: OutlineDraftL
     const removeLayer = () => {
       layer.remove();
     };
-    if (draft.isClosed) {
+    if (draft.shape === 'pin') {
+      Leaflet.marker(first, { icon: pinIcon(true), interactive: false }).addTo(layer);
+      return removeLayer;
+    }
+    if (draft.isPlaced) {
       Leaflet.polygon(corners, {
         className: 'map-area map-area--selected',
         interactive: false,

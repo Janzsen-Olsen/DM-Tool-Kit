@@ -526,7 +526,7 @@ p {
   opacity: 0.6;
 }
 
-.map-viewer[data-drawing='true'].leaflet-container {
+.map-viewer[data-placing='true'].leaflet-container {
   cursor: crosshair;
 }
 
@@ -566,6 +566,32 @@ p {
 
 .map-viewer[data-areas-shown='false'] .map-area:not(:hover, .map-area--selected) {
   stroke-opacity: 0;
+}
+
+/* Hidden pins follow the same rule. The Tab key brings one up as well as the mouse. */
+.map-viewer[data-areas-shown='false'] .map-pin:not(:hover, :focus-visible, .map-pin--selected) svg {
+  opacity: 0;
+}
+
+.map-pin svg {
+  display: block;
+  fill: var(--color-accent);
+  stroke: var(--color-bg);
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 50%));
+}
+
+.map-pin circle {
+  fill: var(--color-bg);
+}
+
+.map-pin:hover svg {
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 50%)) brightness(1.15);
+}
+
+.map-pin--selected svg {
+  stroke: var(--color-text);
+  stroke-width: 2px;
 }
 
 .outline-draft {

@@ -34,25 +34,25 @@ The server and the browser app never import each other. They meet only through
 
 ## Key files
 
-| File                                     | Owns                                                                                                     |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `src/shared/campaign.ts`                 | The `campaign.json` format, and the check that a file matches it                                         |
-| `src/shared/api.ts`                      | Every server address (`API_ROUTES`) and the shape of its answer                                          |
-| `src/server/campaign-folder.ts`          | Reads `campaign.json` from disk                                                                          |
-| `src/shared/map.ts`                      | The map file format, and the tile numbers both sides rely on                                             |
-| `src/server/map-folder.ts`               | The only code that reads and saves maps on disk                                                          |
-| `src/server/tile-maker.ts`               | Cuts a map picture into tiles; the only code that uses sharp                                             |
-| `src/server/app.ts`                      | The server's routes. Built without starting, so tests use it                                             |
-| `src/server/main.ts`                     | Starts the server and reads its settings                                                                 |
-| `src/client/api.ts`                      | The only code in the app that calls the server                                                           |
-| `src/client/App.tsx`                     | Chooses the screen: campaign home, or one open map                                                       |
-| `src/client/navigation.ts`               | Which map is open, kept in the page address (`#/maps/<id>`)                                              |
-| `src/client/picked-file.ts`              | Which files can be picked, and the advice for ones that cannot be added                                  |
-| `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing or naming                                          |
-| `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the two layers it shows (`AreaLayer`, `OutlineDraftLayer`) draw with Leaflet |
-| `src/client/map-position.ts`             | Converts between our points (0 to 1) and Leaflet's positions                                             |
-| `src/client/outline.ts`                  | Outline helpers: which area is larger, and ids for new areas                                             |
-| `src/client/styles/global.css`           | The whole look: colours, fonts and spacing set once at the top                                           |
+| File                                     | Owns                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `src/shared/campaign.ts`                 | The `campaign.json` format, and the check that a file matches it                                  |
+| `src/shared/api.ts`                      | Every server address (`API_ROUTES`) and the shape of its answer                                   |
+| `src/server/campaign-folder.ts`          | Reads `campaign.json` from disk                                                                   |
+| `src/shared/map.ts`                      | The map file format, and the tile numbers both sides rely on                                      |
+| `src/server/map-folder.ts`               | The only code that reads and saves maps on disk                                                   |
+| `src/server/tile-maker.ts`               | Cuts a map picture into tiles; the only code that uses sharp                                      |
+| `src/server/app.ts`                      | The server's routes. Built without starting, so tests use it                                      |
+| `src/server/main.ts`                     | Starts the server and reads its settings                                                          |
+| `src/client/api.ts`                      | The only code in the app that calls the server                                                    |
+| `src/client/App.tsx`                     | Chooses the screen: campaign home, or one open map                                                |
+| `src/client/navigation.ts`               | Which map is open, kept in the page address (`#/maps/<id>`)                                       |
+| `src/client/picked-file.ts`              | Which files can be picked, and the advice for ones that cannot be added                           |
+| `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing or naming                                   |
+| `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the two layers it shows (`AreaLayer`, `DraftLayer`) draw with Leaflet |
+| `src/client/map-position.ts`             | Converts between our points (0 to 1) and Leaflet's positions                                      |
+| `src/client/outline.ts`                  | Outline helpers: which area is larger, and ids for new areas                                      |
+| `src/client/styles/global.css`           | The whole look: colours, fonts and spacing set once at the top                                    |
 
 ## Campaign folder format
 
@@ -70,9 +70,9 @@ A map file holds `formatVersion`, `id`, `title`, `image` (the picture's file nam
 `width`, `height` and `areas`. The `id` is permanent, because later features refer to maps
 by it.
 
-Each area has an `id`, a `name`, a `shape` (only `outline` so far) and `points`, the
-corners of the outline as fractions of the image (0 to 1). Files saved before areas
-existed have no `areas`, which means none. Planned: a `pin` shape, and in Step 3 `opens`,
+Each area has an `id`, a `name`, a `shape` and `points`, as fractions of the image (0 to
+1). An `outline` has three points or more, its corners in order. A `pin` has one. Files
+saved before areas existed have no `areas`, which means none. Planned for Step 3: `opens`,
 the id of the map one layer down.
 
 Files carry a `formatVersion`. Bump it only for changes old files must be converted for.
@@ -106,13 +106,14 @@ whole map in one tile, and each level doubles the detail up to the picture's ful
 
 ## How an area is drawn and saved
 
-1. `MapWorkspace` remembers what the DM is doing: looking, tracing an outline or naming
-   it. The cards in the corner (`DrawingCard`, `AreaNameForm`, `SelectedAreaCard`) and the
-   map tell it about clicks.
-2. `MapViewer` starts Leaflet. `OutlineDraftLayer` draws the outline being traced and
-   `AreaLayer` draws the saved ones, largest first, so a city inside a kingdom stays
-   clickable. Areas are invisible until the mouse is over one, unless the DM chooses
-   **Show areas**; `global.css` does the hiding.
+1. `MapWorkspace` remembers what the DM is doing: looking, adding an outline or pin, or
+   naming it. The cards in the corner (`DrawingCard`, `PlacePinCard`, `AreaNameForm`,
+   `SelectedAreaCard`) and the map tell it about clicks.
+2. `MapViewer` starts Leaflet. `DraftLayer` draws the area being added and `AreaLayer`
+   draws the saved ones, largest first with pins on top, so a city inside a kingdom stays
+   clickable. `src/client/pin-icon.ts` holds the pin's drawing.
+   Both are invisible until the mouse is over one, unless the DM chooses **Show areas**;
+   `global.css` does the hiding.
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
    it, writes it into the map file and answers with the whole map.
 
