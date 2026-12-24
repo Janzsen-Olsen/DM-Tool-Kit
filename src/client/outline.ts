@@ -1,5 +1,5 @@
 /** Small helpers for outlines: the traced borders of areas on a map. */
-import type { Area, MapPoint } from '../shared/map';
+import { MIN_OUTLINE_POINTS, type Area, type MapPoint } from '../shared/map';
 
 /**
  * Puts the largest areas first. They are drawn in this order, so a city stays on top of
@@ -17,6 +17,24 @@ export function outlineSize(points: MapPoint[]): number {
     doubled += point.x * next.y - next.x * point.y;
   });
   return Math.abs(doubled) / 2;
+}
+
+export function moveCorner(points: MapPoint[], index: number, to: MapPoint): MapPoint[] {
+  return points.with(index, to);
+}
+
+/** Adds a corner on the border between corner `index` and the one after it. */
+export function addCorner(points: MapPoint[], index: number, corner: MapPoint): MapPoint[] {
+  return points.toSpliced(index + 1, 0, corner);
+}
+
+/** Changes nothing if the outline would have too few corners left. */
+export function removeCorner(points: MapPoint[], index: number): MapPoint[] {
+  return points.length > MIN_OUTLINE_POINTS ? points.toSpliced(index, 1) : points;
+}
+
+export function halfway(a: MapPoint, b: MapPoint): MapPoint {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
 /** Makes an id for a new area, such as "area-1a2b3c4d". */

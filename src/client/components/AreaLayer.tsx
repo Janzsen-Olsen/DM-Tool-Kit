@@ -10,7 +10,9 @@ interface AreaLayerProps {
   viewer: Leaflet.Map;
   map: MapFile;
   selectedAreaId: string | undefined;
-  /** False while an area is being added, so clicks reach the map underneath. */
+  /** An area to leave out, because it is being reshaped and is drawn by `ReshapeLayer`. */
+  hiddenAreaId: string | undefined;
+  /** False while an area is being added or reshaped, so clicks reach the map underneath. */
   isClickable: boolean;
   onAreaClick: (areaId: string) => void;
 }
@@ -19,6 +21,7 @@ export function AreaLayer({
   viewer,
   map,
   selectedAreaId,
+  hiddenAreaId,
   isClickable,
   onAreaClick,
 }: AreaLayerProps) {
@@ -27,6 +30,7 @@ export function AreaLayer({
   useEffect(() => {
     const layer = Leaflet.layerGroup();
     for (const area of largestFirst(map.areas)) {
+      if (area.id === hiddenAreaId) continue;
       const isSelected = area.id === selectedAreaId;
       createShape(viewer, map, area, isSelected, isClickable)
         // Leaflet reads text as HTML, so the name goes in as plain text instead.
@@ -42,7 +46,7 @@ export function AreaLayer({
     return () => {
       layer.remove();
     };
-  }, [viewer, map, selectedAreaId, isClickable]);
+  }, [viewer, map, selectedAreaId, hiddenAreaId, isClickable]);
 
   return null;
 }

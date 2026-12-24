@@ -42,7 +42,9 @@ subgraph src["src"]
       src_client_components_FullscreenButton_tsx["FullscreenButton.tsx"]
       src_client_components_MapViewer_tsx["MapViewer.tsx"]
       src_client_components_AreaLayer_tsx["AreaLayer.tsx"]
+      src_client_components_ReshapeLayer_tsx["ReshapeLayer.tsx"]
       src_client_components_PlacePinCard_tsx["PlacePinCard.tsx"]
+      src_client_components_ReshapeCard_tsx["ReshapeCard.tsx"]
       src_client_components_SelectedAreaCard_tsx["SelectedAreaCard.tsx"]
       src_client_components_AreaLink_tsx["AreaLink.tsx"]
       src_client_components_MapPicker_tsx["MapPicker.tsx"]
@@ -188,6 +190,7 @@ src_client_components_MapWorkspace_tsx-->src_client_components_EditAreasCard_tsx
 src_client_components_MapWorkspace_tsx-->src_client_components_FullscreenButton_tsx
 src_client_components_MapWorkspace_tsx-->src_client_components_MapViewer_tsx
 src_client_components_MapWorkspace_tsx-->src_client_components_PlacePinCard_tsx
+src_client_components_MapWorkspace_tsx-->src_client_components_ReshapeCard_tsx
 src_client_components_MapWorkspace_tsx-->src_client_components_SelectedAreaCard_tsx
 src_client_outline_ts-->src_shared_map_ts
 src_client_components_AreaNameForm_tsx-->src_shared_api_ts
@@ -204,10 +207,17 @@ src_client_components_MapViewer_tsx-->src_shared_map_ts
 src_client_components_MapViewer_tsx-->src_client_map_position_ts
 src_client_components_MapViewer_tsx-->src_client_components_AreaLayer_tsx
 src_client_components_MapViewer_tsx-->src_client_components_DraftLayer_tsx
+src_client_components_MapViewer_tsx-->src_client_components_ReshapeLayer_tsx
 src_client_components_AreaLayer_tsx-->src_shared_map_ts
 src_client_components_AreaLayer_tsx-->src_client_map_position_ts
 src_client_components_AreaLayer_tsx-->src_client_outline_ts
 src_client_components_AreaLayer_tsx-->src_client_pin_icon_ts
+src_client_components_ReshapeLayer_tsx-->src_shared_map_ts
+src_client_components_ReshapeLayer_tsx-->src_client_map_position_ts
+src_client_components_ReshapeLayer_tsx-->src_client_outline_ts
+src_client_components_ReshapeLayer_tsx-->src_client_pin_icon_ts
+src_client_components_ReshapeCard_tsx-->src_shared_api_ts
+src_client_components_ReshapeCard_tsx-->src_shared_map_ts
 src_client_components_SelectedAreaCard_tsx-->src_shared_api_ts
 src_client_components_SelectedAreaCard_tsx-->src_shared_map_ts
 src_client_components_SelectedAreaCard_tsx-->src_client_pin_icon_ts

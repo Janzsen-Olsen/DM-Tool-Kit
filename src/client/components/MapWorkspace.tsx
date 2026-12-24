@@ -1,6 +1,6 @@
 /**
  * An open map and the tools for its areas. This part remembers what the DM is doing
- * (looking, adding an area, naming it or editing) and saves the result.
+ * (looking, adding an area, naming it, editing or reshaping) and saves the result.
  */
 import { useState } from 'react';
 import type { MapListResponse } from '../../shared/api';
@@ -16,6 +16,7 @@ import { EditAreasCard } from './EditAreasCard';
 import { FullscreenButton } from './FullscreenButton';
 import { MapViewer } from './MapViewer';
 import { PlacePinCard } from './PlacePinCard';
+import { ReshapeCard } from './ReshapeCard';
 import { SelectedAreaCard } from './SelectedAreaCard';
 
 interface MapWorkspaceProps {
@@ -37,6 +38,9 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
    */
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<AreaDraft>();
+  /** The area being reshaped or moved, as it looks so far. Saved only when the DM says so. */
+  const [reshaping, setReshaping] = useState<Area>();
+  const isIdle = !draft && !reshaping;
   const selectedArea = map.areas.find((area) => area.id === selectedAreaId);
 
   function startAdding(shape: Area['shape']) {
@@ -65,7 +69,9 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
   }
 
   function handleMapClick(point: MapPoint) {
-    if (!draft) {
+    if (reshaping) {
+      if (reshaping.shape === 'pin') setReshaping({ ...reshaping, points: [point] });
+    } else if (!draft) {
       setSelectedAreaId(undefined);
     } else if (draft.shape === 'pin') {
       setDraft({ ...draft, points: [point], isPlaced: true }); // Clicking again moves it.
@@ -88,13 +94,15 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
         selectedAreaId={selectedAreaId}
         areasShown={areasShown || isEditing}
         draft={draft}
+        reshaping={reshaping}
         onAreaClick={handleAreaClick}
         onMapClick={handleMapClick}
         onDraftClose={() => draft && setDraft({ ...draft, isPlaced: true })}
+        onReshape={(points) => reshaping && setReshaping({ ...reshaping, points })}
       />
 
       <div className="map-workspace__tools">
-        {!draft && !isEditing && (
+        {isIdle && !isEditing && (
           <div className="map-workspace__buttons">
             <AreasMenu
               areasShown={areasShown}
@@ -105,7 +113,7 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
             {canShow && <FullscreenButton onClick={handleShow} />}
           </div>
         )}
-        {!draft && isEditing && (
+        {isIdle && isEditing && (
           <EditAreasCard
             onDrawArea={() => startAdding('outline')}
             onDropPin={() => startAdding('pin')}
@@ -135,7 +143,17 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
             />
           </section>
         )}
-        {selectedArea && (
+        {reshaping && (
+          <ReshapeCard
+            area={reshaping}
+            onSave={async () => {
+              setMap(await saveArea(map.id, reshaping));
+              setReshaping(undefined);
+            }}
+            onCancel={() => setReshaping(undefined)}
+          />
+        )}
+        {selectedArea && !reshaping && (
           <SelectedAreaCard
             key={selectedArea.id}
             area={selectedArea}
@@ -143,6 +161,7 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
             library={library}
             onOpenMap={onOpenMap}
             onRename={async (name) => setMap(await saveArea(map.id, { ...selectedArea, name }))}
+            onReshape={() => setReshaping(selectedArea)}
             onPictureChange={async (image) => {
               if (selectedArea.shape !== 'pin') return;
               setMap(await saveArea(map.id, { ...selectedArea, image }));

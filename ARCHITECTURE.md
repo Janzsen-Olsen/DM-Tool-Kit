@@ -56,9 +56,9 @@ The server and the browser app never import each other. They meet only through
 | `src/client/picked-file.ts`              | Which files can be picked, and the advice for ones that cannot be added                           |
 | `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing, naming or editing                          |
 | `src/client/components/MenuButton.tsx`   | A button that opens a menu: the Areas menu, and the three dots on each row                        |
-| `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the two layers it shows (`AreaLayer`, `DraftLayer`) draw with Leaflet |
+| `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the layers it displays (`AreaLayer` and the others) draw with Leaflet |
 | `src/client/map-position.ts`             | Converts between our points (0 to 1) and Leaflet's positions                                      |
-| `src/client/outline.ts`                  | Outline helpers: which area is larger, and ids for new areas                                      |
+| `src/client/outline.ts`                  | Outline helpers: which area is larger, changing corners, and ids for new areas                    |
 | `src/client/styles/global.css`           | Colours, fonts and spacing, set once for the whole app                                            |
 | `src/client/styles/` (the other files)   | The look of one part of the app each, such as `library.css` for the list of maps                  |
 
@@ -147,6 +147,9 @@ is linked. `folders-file.ts` makes the changes, sent to `/api/folders/<id>` and
    `areas.css` does the hiding.
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
    it, writes it into the map file and answers with the whole map.
+4. **Reshape** (or **Move**, for a pin) on an area's card starts `ReshapeLayer`, which draws
+   that one area with corners to drag, and `ReshapeCard`. Nothing is saved until the DM
+   chooses **Save**, which sends the area the same way as step 3.
 
 Pin pictures belong to the campaign, not to one map, and folders use the same ones.
 `PicturePicker` lists them from `GET /api/pin-images`, and choosing one saves the pin or

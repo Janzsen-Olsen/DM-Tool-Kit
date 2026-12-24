@@ -9,10 +9,11 @@ import Leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { tileUrl } from '../../shared/api';
-import { fullSizeZoom, TILE_SIZE, type MapFile, type MapPoint } from '../../shared/map';
+import { fullSizeZoom, TILE_SIZE, type Area, type MapFile, type MapPoint } from '../../shared/map';
 import { fromLeaflet } from '../map-position';
 import { AreaLayer } from './AreaLayer';
 import { DraftLayer, type AreaDraft } from './DraftLayer';
+import { ReshapeLayer } from './ReshapeLayer';
 
 /** How many levels past full size the DM may zoom in. Each level doubles the size. */
 const EXTRA_ZOOM_LEVELS = 2;
@@ -24,11 +25,15 @@ interface MapViewerProps {
   areasShown: boolean;
   /** The area being added, if any. */
   draft: AreaDraft | undefined;
+  /** The area being reshaped or moved, if any, as it looks so far. */
+  reshaping: Area | undefined;
   onAreaClick: (areaId: string) => void;
   /** Called for a click on the map itself, not on an area. */
   onMapClick: (point: MapPoint) => void;
   /** Called when the DM joins up the outline being traced. */
   onDraftClose: () => void;
+  /** Called when the DM lets go of a corner or pin that was dragged. */
+  onReshape: (points: MapPoint[]) => void;
 }
 
 export function MapViewer({
@@ -36,9 +41,11 @@ export function MapViewer({
   selectedAreaId,
   areasShown,
   draft,
+  reshaping,
   onAreaClick,
   onMapClick,
   onDraftClose,
+  onReshape,
 }: MapViewerProps) {
   const [viewer, setViewer] = useState<Leaflet.Map>();
   const isPlacing = draft !== undefined && !draft.isPlaced;
@@ -93,12 +100,16 @@ export function MapViewer({
           viewer={viewer}
           map={map}
           selectedAreaId={selectedAreaId}
-          isClickable={!draft}
+          hiddenAreaId={reshaping?.id}
+          isClickable={!draft && !reshaping}
           onAreaClick={onAreaClick}
         />
       )}
       {viewer && draft && (
         <DraftLayer viewer={viewer} map={map} draft={draft} onClose={onDraftClose} />
+      )}
+      {viewer && reshaping && (
+        <ReshapeLayer viewer={viewer} map={map} area={reshaping} onChange={onReshape} />
       )}
     </>
   );

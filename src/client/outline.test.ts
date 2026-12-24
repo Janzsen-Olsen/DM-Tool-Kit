@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaSchema, type Area, type MapPoint } from '../shared/map';
-import { largestFirst, newAreaId, outlineSize } from './outline';
+import { addCorner, largestFirst, newAreaId, outlineSize, removeCorner } from './outline';
 
 function square(side: number): MapPoint[] {
   return [
@@ -27,6 +27,27 @@ describe('largestFirst', () => {
     const city = area('City', square(0.1));
     const kingdom = area('Kingdom', square(0.8));
     expect(largestFirst([city, kingdom])).toEqual([kingdom, city]);
+  });
+});
+
+describe('addCorner', () => {
+  const corner = { x: 0.2, y: 0.9 };
+
+  it('puts the new corner after the one before it on the border', () => {
+    const [first, ...rest] = square(1);
+    expect(addCorner(square(1), 0, corner)).toEqual([first, corner, ...rest]);
+  });
+
+  it('can add one between the last corner and the first', () => {
+    expect(addCorner(square(1), 3, corner)).toEqual([...square(1), corner]);
+  });
+});
+
+describe('removeCorner', () => {
+  it('removes a corner, but never leaves fewer than three', () => {
+    const triangle = removeCorner(square(1), 0);
+    expect(triangle).toEqual(square(1).slice(1));
+    expect(removeCorner(triangle, 0)).toEqual(triangle);
   });
 });
 

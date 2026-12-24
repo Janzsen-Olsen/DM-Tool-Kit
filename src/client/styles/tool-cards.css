@@ -70,7 +70,17 @@
 
 .tool-card__buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+/* Four buttons fit on one line only when they are closer together. */
+.tool-card__buttons--many {
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.tool-card__buttons--many .button {
+  padding-inline: var(--space-2);
 }
 
 .area-link {

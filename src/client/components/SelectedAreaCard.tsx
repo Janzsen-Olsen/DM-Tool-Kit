@@ -16,6 +16,8 @@ interface SelectedAreaCardProps {
   library: MapListResponse | undefined;
   onOpenMap: (mapId: string) => void;
   onRename: (name: string) => Promise<void>;
+  /** Starts reshaping an outline or moving a pin. */
+  onReshape: () => void;
   /** Only used for pins. */
   onPictureChange: (image: string | undefined) => Promise<void>;
   /** Saves which map the area opens. Undefined means none. */
@@ -29,6 +31,7 @@ export function SelectedAreaCard({
   library,
   onOpenMap,
   onRename,
+  onReshape,
   onPictureChange,
   onLinkChange,
   onDelete,
@@ -71,13 +74,16 @@ export function SelectedAreaCard({
             onOpenMap={onOpenMap}
             onChange={() => setMode('choosing-map')}
           />
-          <div className="tool-card__buttons">
+          <div className="tool-card__buttons tool-card__buttons--many">
             <button
               type="button"
               className="button button--quiet"
               onClick={() => setMode('renaming')}
             >
               Rename
+            </button>
+            <button type="button" className="button button--quiet" onClick={onReshape}>
+              {isPin ? 'Move' : 'Reshape'}
             </button>
             {isPin && (
               <button

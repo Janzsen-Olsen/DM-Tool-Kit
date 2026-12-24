@@ -1,4 +1,4 @@
-/* Areas and pins drawn on a map, hidden or shown, and the outline being traced. */
+/* Areas and pins drawn on a map, hidden or shown, and the outline being traced or reshaped. */
 
 /* Leaflet draws shapes in blue with attributes, which any CSS rule replaces. */
 .map-area {
@@ -83,6 +83,33 @@
 .outline-draft__point--first {
   stroke: var(--color-text);
   stroke-width: 2px;
+}
+
+/* The corners of an outline being reshaped. The dot is smaller than what the mouse can grab. */
+.reshape-handle {
+  display: grid;
+  place-items: center;
+}
+
+.reshape-handle::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* Halfway along each side. Dragging one makes it a corner. */
+.reshape-handle--new::before {
+  width: 10px;
+  height: 10px;
+  opacity: 0.6;
+}
+
+.reshape-handle:hover::before {
+  opacity: 1;
+  filter: brightness(1.2);
 }
 
 .leaflet-tooltip.map-area-name {
