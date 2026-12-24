@@ -1,7 +1,8 @@
 /** Draws the area the DM is reshaping: an outline with corners to drag, or a pin to drag. */
 import Leaflet from 'leaflet';
 import { useEffect, useEffectEvent } from 'react';
-import type { Area, MapFile, MapPoint } from '../../shared/map';
+import type { Area, AreaLook, MapFile, MapPoint } from '../../shared/map';
+import { areaOutline } from '../area-outline';
 import { fromLeaflet, toLeaflet } from '../map-position';
 import { addCorner, halfway, moveCorner, removeCorner } from '../outline';
 import { pinIcon } from '../pin-icon';
@@ -26,7 +27,7 @@ export function ReshapeLayer({ viewer, map, area, onChange }: ReshapeLayerProps)
     function draw() {
       layer.clearLayers();
       if (area.shape === 'pin') drawPin();
-      else drawOutline(area.points);
+      else drawOutline(area.points, area);
     }
 
     function drawPin() {
@@ -39,8 +40,8 @@ export function ReshapeLayer({ viewer, map, area, onChange }: ReshapeLayerProps)
       pin.on('dragend', () => handleChange([fromLeaflet(viewer, map, pin.getLatLng())]));
     }
 
-    function drawOutline(points: MapPoint[]) {
-      const outline = Leaflet.polygon(toPositions(points), {
+    function drawOutline(points: MapPoint[], look: AreaLook) {
+      const outline = areaOutline(toPositions(points), look, {
         className: 'map-area map-area--selected',
         interactive: false,
       }).addTo(layer);

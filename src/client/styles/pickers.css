@@ -54,6 +54,26 @@
   cursor: pointer;
 }
 
+/* The slider for how strong an area's shading is. */
+.shading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.shading input {
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.shading__ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
 /* The maps an area can open. A long list scrolls instead of covering the map. */
 .map-choices {
   display: flex;

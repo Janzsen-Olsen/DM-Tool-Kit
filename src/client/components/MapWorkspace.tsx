@@ -2,9 +2,9 @@
  * An open map and the tools for its areas. This part remembers what the DM is doing
  * (looking, adding an area, naming it, editing or reshaping) and saves the result.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { MapListResponse } from '../../shared/api';
-import type { Area, MapFile, MapPoint } from '../../shared/map';
+import type { Area, AreaLook, MapFile, MapPoint } from '../../shared/map';
 import { deleteArea, saveArea } from '../api';
 import { newAreaId } from '../outline';
 import { canShow, startShowing } from '../show-mode';
@@ -40,8 +40,19 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
   const [draft, setDraft] = useState<AreaDraft>();
   /** The area being reshaped or moved, as it looks so far. Saved only when the DM says so. */
   const [reshaping, setReshaping] = useState<Area>();
+  /** How the selected area looks while its shading slider is moving, before it is saved. */
+  const [lookPreview, setLookPreview] = useState<AreaLook>();
   const isIdle = !draft && !reshaping;
   const selectedArea = map.areas.find((area) => area.id === selectedAreaId);
+
+  /** The map as it is drawn, which is the saved one unless a look is being tried out. */
+  const shownMap = useMemo(() => {
+    if (!lookPreview) return map;
+    const areas = map.areas.map((area) =>
+      area.id === selectedAreaId ? { ...area, ...lookPreview } : area,
+    );
+    return { ...map, areas };
+  }, [map, selectedAreaId, lookPreview]);
 
   function startAdding(shape: Area['shape']) {
     setSelectedAreaId(undefined);
@@ -90,7 +101,7 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
   return (
     <div className="map-workspace">
       <MapViewer
-        map={map}
+        map={shownMap}
         selectedAreaId={selectedAreaId}
         areasShown={areasShown || isEditing}
         draft={draft}
@@ -162,6 +173,14 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
             onOpenMap={onOpenMap}
             onRename={async (name) => setMap(await saveArea(map.id, { ...selectedArea, name }))}
             onReshape={() => setReshaping(selectedArea)}
+            onLookPreview={setLookPreview}
+            onLookChange={async (look) => {
+              try {
+                setMap(await saveArea(map.id, { ...selectedArea, ...look }));
+              } finally {
+                setLookPreview(undefined);
+              }
+            }}
             onPictureChange={async (image) => {
               if (selectedArea.shape !== 'pin') return;
               setMap(await saveArea(map.id, { ...selectedArea, image }));

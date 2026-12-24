@@ -81,7 +81,8 @@ A map file holds `formatVersion`, `id`, `title`, `image` (the picture's file nam
 by it.
 
 Each area has an `id`, a `name`, a `shape` and `points`, as fractions of the image (0 to
-1). An `outline` has three points or more, its corners in order. A `pin` has one, and may
+1). An `outline` has three points or more, its corners in order, and may have its
+own `color` and `shading` (0 is see-through, 1 is solid). A `pin` has one, and may
 have an `image`: a file name in `pin-images/`. Files saved before areas existed have no
 `areas`, which means none. Either kind may have `opens`: the id of the map that clicking it
 opens. That map may have been deleted since, so check before opening it.
@@ -142,7 +143,7 @@ is linked. `folders-file.ts` makes the changes, sent to `/api/folders/<id>` and
 2. `MapViewer` starts Leaflet. `DraftLayer` draws the area being added and `AreaLayer`
    draws the saved ones, largest first with pins on top, so a city inside a kingdom stays
    clickable. `src/client/pin-icon.ts` holds the pin's drawing, with or without the DM's
-   own picture.
+   own picture, and `src/client/area-outline.ts` gives an outline its own color and shading.
    Both are invisible until the mouse is over one, unless the DM chooses **Show areas**;
    `areas.css` does the hiding.
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
