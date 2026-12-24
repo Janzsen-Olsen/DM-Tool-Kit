@@ -1,0 +1,18 @@
+{
+  "name": "dm-tool-kit-code-search",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Developer tool: search the DM Tool Kit's code and docs by meaning. Not part of the app.",
+  "scripts": {
+    "search": "tsx src/cli.ts",
+    "check": "tsx src/check.ts",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

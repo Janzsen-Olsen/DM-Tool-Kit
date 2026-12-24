@@ -1,6 +1,6 @@
 /** What the app works out from the name of a file the DM picked. */
 
-/** Wonderdraft's own save file: drawing instructions, not a picture. See decision 11. */
+/** Wonderdraft's own save file: drawing instructions, not a picture. See decision 12. */
 const WONDERDRAFT_PROJECT_ENDING = '.wonderdraft_map';
 
 /**

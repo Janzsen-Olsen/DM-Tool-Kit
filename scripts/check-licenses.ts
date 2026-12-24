@@ -26,7 +26,7 @@ const TOOLS_ONLY = new Set([...SHIPPABLE, 'MPL-2.0', 'CC-BY-4.0', 'Python-2.0'])
 
 /**
  * Named exceptions: a package whose name starts with the key may also use that licence.
- * sharp's picture-reading library (libvips) is LGPL; see decision 9 in docs/decisions.md.
+ * sharp's picture-reading library (libvips) is LGPL; see decision 10 in docs/decisions.md.
  */
 const EXCEPTIONS: Record<string, string> = { '@img/sharp-': 'LGPL-3.0-or-later' };
 

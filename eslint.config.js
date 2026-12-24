@@ -15,7 +15,13 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['src/server/**/*.ts', 'scripts/**/*.ts', '*.config.{js,ts}', '.dependency-cruiser.cjs'],
+    files: [
+      'src/server/**/*.ts',
+      'scripts/**/*.ts',
+      '*.config.{js,ts}',
+      '.dependency-cruiser.cjs',
+      'tools/**/*.ts',
+    ],
     languageOptions: { globals: globals.node },
   },
 );
