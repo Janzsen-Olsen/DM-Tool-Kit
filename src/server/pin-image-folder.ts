@@ -1,10 +1,10 @@
 /**
- * Keeps the DM's own pictures for pins in the campaign folder. Every map shares them.
+ * Keeps the DM's own pictures for pins and folders in the campaign folder. They share them.
  *
  *   pin-images/<name>.webp    shrunk by tile-maker.ts; the name comes from what is in it
  *
  * Adding the same picture twice gives the same file, so many pins can share one. That is
- * also why deleting a pin leaves its picture: another pin may be using it.
+ * also why deleting a pin or folder leaves its picture: another may be using it.
  */
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';

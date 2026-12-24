@@ -136,11 +136,11 @@ describe('changing a folder', () => {
     await change(towns.id, { name: 'Cities' });
     await change(towns.id, { parent: world.id });
     const { folders, places } = await list();
-    expect(folders).toContainEqual({ id: towns.id, name: 'Cities', parent: world.id });
+    expect(folders).toContainEqual({ ...towns, name: 'Cities', parent: world.id });
     expect(places).toEqual({ [map.id]: towns.id });
 
     await change(towns.id, { parent: null });
-    expect((await list()).folders).toContainEqual({ id: towns.id, name: 'Cities', parent: null });
+    expect((await list()).folders).toContainEqual({ ...towns, name: 'Cities' });
   });
 
   it('refuses to move a folder inside itself', async () => {
@@ -149,6 +149,41 @@ describe('changing a folder', () => {
     expect((await change(world.id, { parent: world.id })).statusCode).toBe(400);
     expect((await change(world.id, { parent: age.id })).statusCode).toBe(400);
     expect((await list()).folders).toContainEqual(world);
+  });
+});
+
+describe('how a folder looks', () => {
+  const look = { color: '#5f8fc9', image: '0123456789abcdef.webp' };
+
+  it('saves a color and a picture, keeps them through a rename, and takes them off', async () => {
+    const folder = await addFolder('Skyland');
+    expect(folder).toMatchObject({ color: null, image: null });
+
+    await change(folder.id, { color: look.color });
+    await change(folder.id, { image: look.image });
+    await change(folder.id, { name: 'Embervale' });
+    expect((await list()).folders).toEqual([{ ...folder, ...look, name: 'Embervale' }]);
+
+    await change(folder.id, { color: null, image: null });
+    expect((await list()).folders).toEqual([{ ...folder, name: 'Embervale' }]);
+  });
+
+  it('gives the standard look to folders saved before looks existed', async () => {
+    const older = { id: 'folder-1', name: 'Skyland', parent: null };
+    await writeFile(
+      foldersFile(),
+      JSON.stringify({ formatVersion: 1, folders: [older], places: {} }),
+    );
+    const { folders, problems } = await list();
+    expect(folders).toEqual([{ ...older, color: null, image: null }]);
+    expect(problems).toEqual([]);
+  });
+
+  it('refuses a color or picture that is not one', async () => {
+    const folder = await addFolder('Skyland');
+    expect((await change(folder.id, { color: 'url(x)' })).statusCode).toBe(400);
+    expect((await change(folder.id, { image: '../secrets.webp' })).statusCode).toBe(400);
+    expect((await list()).folders).toEqual([folder]);
   });
 });
 

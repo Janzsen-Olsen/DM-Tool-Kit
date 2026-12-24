@@ -93,7 +93,7 @@ export function useMaps(): { list: Loadable<MapListResponse>; reload: () => void
   };
 }
 
-/** The pictures any pin can use. */
+/** The pictures any pin or folder can use. */
 export function usePinImages(): Loadable<PinImageListResponse> {
   return useLoaded(API_ROUTES.pinImages);
 }
@@ -138,7 +138,7 @@ export function addFolder(name: string, parent: string | null): Promise<Folder> 
   return sendJson('POST', API_ROUTES.folders, body);
 }
 
-/** Renames or moves a folder. If it fails, the promise rejects with an ApiError. */
+/** Renames, moves or restyles a folder. If it fails, the promise rejects with an ApiError. */
 export async function changeFolder(id: string, changes: ChangeFolderRequest): Promise<void> {
   await sendJson('PATCH', folderUrl(id), changes);
 }
@@ -160,7 +160,7 @@ export function deleteArea(mapId: string, areaId: string): Promise<MapResponse> 
 }
 
 /**
- * Adds a picture for pins and gives back its name, to save as a pin's `image`. If it
+ * Adds a picture for pins and folders and gives back its name, to save as an `image`. If it
  * fails, the promise rejects with an ApiError.
  */
 export async function addPinImage(picture: File): Promise<string> {

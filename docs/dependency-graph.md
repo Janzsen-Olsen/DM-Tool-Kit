@@ -20,6 +20,9 @@ subgraph src["src"]
       src_client_components_AddMapButton_tsx["AddMapButton.tsx"]
       src_client_components_FolderRow_tsx["FolderRow.tsx"]
       src_client_components_FolderIcon_tsx["FolderIcon.tsx"]
+      src_client_components_FolderLookForm_tsx["FolderLookForm.tsx"]
+      src_client_components_ColorPicker_tsx["ColorPicker.tsx"]
+      src_client_components_PicturePicker_tsx["PicturePicker.tsx"]
       src_client_components_LibraryRow_tsx["LibraryRow.tsx"]
       src_client_components_MoveForm_tsx["MoveForm.tsx"]
       src_client_components_FolderTrail_tsx["FolderTrail.tsx"]
@@ -39,7 +42,6 @@ subgraph src["src"]
       src_client_components_AreaLink_tsx["AreaLink.tsx"]
       src_client_components_MapPicker_tsx["MapPicker.tsx"]
       src_client_components_MapChoices_tsx["MapChoices.tsx"]
-      src_client_components_PinPicturePicker_tsx["PinPicturePicker.tsx"]
       src_client_components_StatusPanel_tsx["StatusPanel.tsx"]
     end
     src_client_folder_view_ts["folder-view.ts"]
@@ -108,7 +110,19 @@ src_client_components_FolderRow_tsx-->src_client_api_ts
 src_client_components_FolderRow_tsx-->src_client_folder_view_ts
 src_client_components_FolderRow_tsx-->src_client_navigation_ts
 src_client_components_FolderRow_tsx-->src_client_components_FolderIcon_tsx
+src_client_components_FolderRow_tsx-->src_client_components_FolderLookForm_tsx
 src_client_components_FolderRow_tsx-->src_client_components_LibraryRow_tsx
+src_client_components_FolderIcon_tsx-->src_shared_api_ts
+src_client_components_FolderIcon_tsx-->src_shared_folders_ts
+src_client_components_FolderLookForm_tsx-->src_shared_folders_ts
+src_client_components_FolderLookForm_tsx-->src_client_api_ts
+src_client_components_FolderLookForm_tsx-->src_client_components_ColorPicker_tsx
+src_client_components_FolderLookForm_tsx-->src_client_components_FolderIcon_tsx
+src_client_components_FolderLookForm_tsx-->src_client_components_PicturePicker_tsx
+src_client_components_ColorPicker_tsx-->src_shared_api_ts
+src_client_components_PicturePicker_tsx-->src_shared_api_ts
+src_client_components_PicturePicker_tsx-->src_client_api_ts
+src_client_components_PicturePicker_tsx-->src_client_picked_file_ts
 src_client_components_LibraryRow_tsx-->src_shared_api_ts
 src_client_components_LibraryRow_tsx-->src_shared_map_ts
 src_client_components_LibraryRow_tsx-->src_client_folder_view_ts
@@ -170,10 +184,11 @@ src_client_components_AreaLayer_tsx-->src_client_outline_ts
 src_client_components_AreaLayer_tsx-->src_client_pin_icon_ts
 src_client_components_SelectedAreaCard_tsx-->src_shared_api_ts
 src_client_components_SelectedAreaCard_tsx-->src_shared_map_ts
+src_client_components_SelectedAreaCard_tsx-->src_client_pin_icon_ts
 src_client_components_SelectedAreaCard_tsx-->src_client_components_AreaLink_tsx
 src_client_components_SelectedAreaCard_tsx-->src_client_components_AreaNameForm_tsx
 src_client_components_SelectedAreaCard_tsx-->src_client_components_MapPicker_tsx
-src_client_components_SelectedAreaCard_tsx-->src_client_components_PinPicturePicker_tsx
+src_client_components_SelectedAreaCard_tsx-->src_client_components_PicturePicker_tsx
 src_client_components_AreaLink_tsx-->src_shared_map_ts
 src_client_components_MapPicker_tsx-->src_shared_api_ts
 src_client_components_MapPicker_tsx-->src_client_components_MapChoices_tsx
@@ -182,19 +197,17 @@ src_client_components_MapChoices_tsx-->src_shared_folders_ts
 src_client_components_MapChoices_tsx-->src_client_folder_view_ts
 src_client_components_MapChoices_tsx-->src_client_components_FolderIcon_tsx
 src_client_components_MapChoices_tsx-->src_client_components_MapThumbnail_tsx
-src_client_components_PinPicturePicker_tsx-->src_shared_api_ts
-src_client_components_PinPicturePicker_tsx-->src_client_api_ts
-src_client_components_PinPicturePicker_tsx-->src_client_picked_file_ts
-src_client_components_PinPicturePicker_tsx-->src_client_pin_icon_ts
 src_client_main_tsx-->src_client_App_tsx
 src_client_main_tsx-->src_client_styles_global_css
 src_server_app_ts-->src_shared_api_ts
+src_server_app_ts-->src_shared_folders_ts
 src_server_app_ts-->src_shared_map_ts
 src_server_app_ts-->src_server_campaign_folder_ts
 src_server_app_ts-->src_server_folders_file_ts
 src_server_app_ts-->src_server_map_folder_ts
 src_server_app_ts-->src_server_pin_image_folder_ts
 src_server_campaign_folder_ts-->src_shared_campaign_ts
+src_server_folders_file_ts-->src_shared_api_ts
 src_server_folders_file_ts-->src_shared_folders_ts
 src_server_folders_file_ts-->src_server_json_file_ts
 src_server_map_folder_ts-->src_shared_map_ts

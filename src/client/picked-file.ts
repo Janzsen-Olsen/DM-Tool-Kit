@@ -4,7 +4,7 @@ import { MAX_PIN_IMAGE_BYTES } from '../shared/api';
 /** Wonderdraft's own save file: drawing instructions, not a picture. See decision 12. */
 const WONDERDRAFT_PROJECT_ENDING = '.wonderdraft_map';
 
-/** Which files the window for a pin's picture offers. */
+/** Which files the window for a pin's or folder's picture offers. */
 export const PICTURE_FILES = 'image/png,image/jpeg,image/webp';
 
 /**
@@ -23,10 +23,10 @@ export function whyNotAPicture(fileName: string): string | undefined {
   );
 }
 
-/** If a picture is too large for a pin, says so and what to do instead. */
-export function whyNotForAPin(picture: { size: number }): string | undefined {
+/** If a picture is too large for a pin or folder, says so and what to do instead. */
+export function whyTooLarge(picture: { size: number }): string | undefined {
   if (picture.size <= MAX_PIN_IMAGE_BYTES) return undefined;
-  return 'That picture is too large for a pin. Use one smaller than 50 MB.';
+  return 'That picture is too large. Use one smaller than 50 MB.';
 }
 
 /** Turns "Shattered_Coast.png" into "Shattered Coast". */

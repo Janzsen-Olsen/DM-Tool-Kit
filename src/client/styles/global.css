@@ -428,6 +428,64 @@ p {
   font-size: 15px;
 }
 
+.map-list__form--tall {
+  align-items: flex-start;
+}
+
+.look-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.color-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.color-list__choice {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+}
+
+.color-list__choice:hover {
+  filter: brightness(1.15);
+}
+
+.color-list__choice[aria-pressed='true'],
+.color-list__any[data-chosen='true'] input {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.color-list__any {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-2);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.color-list__any input {
+  width: 40px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
 .map-list__question {
   display: flex;
   flex: 1;
@@ -458,14 +516,23 @@ p {
   background: var(--color-bg);
 }
 
-.map-thumbnail--folder {
+.folder-drawing {
   display: grid;
   place-items: center;
-  background: var(--color-accent-soft);
+  background: color-mix(in srgb, var(--folder-color, var(--color-accent)) 12%, transparent);
 }
 
-.map-thumbnail--folder svg {
-  fill: var(--color-accent);
+.folder-drawing svg {
+  fill: var(--folder-color, var(--color-accent));
+}
+
+.folder-picture img {
+  width: 100%;
+  height: 100%;
+}
+
+.folder-picture--framed {
+  border: 3px solid var(--folder-color);
 }
 
 .map-thumbnail img {
@@ -840,10 +907,10 @@ p {
   overflow-wrap: anywhere;
 }
 
-/* The pictures a pin can have. A long list scrolls instead of covering the map. */
+/* The pictures a pin or folder can have. A long list scrolls instead of covering the map. */
 .picture-list {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
   gap: var(--space-2);
   max-height: 240px;
   padding: 2px; /* Room for the outline around a chosen picture. */
@@ -868,6 +935,11 @@ p {
 
 .picture-list__choice[aria-pressed='true'] {
   outline: 2px solid var(--color-accent);
+}
+
+.picture-list__choice .map-thumbnail {
+  width: 100%;
+  height: 100%;
 }
 
 .picture-list__choice img {

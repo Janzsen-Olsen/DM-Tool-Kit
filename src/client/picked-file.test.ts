@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { titleFromFileName, whyNotAPicture, whyNotForAPin } from './picked-file';
+import { titleFromFileName, whyNotAPicture, whyTooLarge } from './picked-file';
 
 describe('whyNotAPicture', () => {
   it('explains how to export a Wonderdraft project file', () => {
@@ -12,10 +12,10 @@ describe('whyNotAPicture', () => {
   });
 });
 
-describe('whyNotForAPin', () => {
+describe('whyTooLarge', () => {
   it('refuses only a very large picture', () => {
-    expect(whyNotForAPin({ size: 5_000_000 })).toBeUndefined();
-    expect(whyNotForAPin({ size: 60_000_000 })).toContain('too large');
+    expect(whyTooLarge({ size: 5_000_000 })).toBeUndefined();
+    expect(whyTooLarge({ size: 60_000_000 })).toContain('too large');
   });
 });
 

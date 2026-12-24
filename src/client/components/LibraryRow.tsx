@@ -27,6 +27,8 @@ interface LibraryRowProps {
   onDelete: () => Promise<unknown>;
   /** Called after any of these worked, so the list can be loaded again. */
   onChanged: () => void;
+  /** The form for changing how it looks, if it can be changed. */
+  renderLookForm?: (onDone: () => void) => ReactNode;
 }
 
 export function LibraryRow({
@@ -42,8 +44,11 @@ export function LibraryRow({
   onMove,
   onDelete,
   onChanged,
+  renderLookForm,
 }: LibraryRowProps) {
-  const [mode, setMode] = useState<'viewing' | 'renaming' | 'moving' | 'deleting'>('viewing');
+  const [mode, setMode] = useState<'viewing' | 'styling' | 'renaming' | 'moving' | 'deleting'>(
+    'viewing',
+  );
   const [newName, setNewName] = useState(name);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -87,6 +92,16 @@ export function LibraryRow({
             <span className="map-list__size">{detail}</span>
           </a>
           <div className="map-list__actions">
+            {renderLookForm && (
+              <button
+                type="button"
+                className="button button--quiet"
+                aria-label={`Customize ${name}`}
+                onClick={() => setMode('styling')}
+              >
+                Customize
+              </button>
+            )}
             <button
               type="button"
               className="button button--quiet"
@@ -115,6 +130,13 @@ export function LibraryRow({
             </button>
           </div>
         </>
+      )}
+
+      {mode === 'styling' && renderLookForm && (
+        <div className="map-list__form map-list__form--tall">
+          {picture}
+          {renderLookForm(goBack)}
+        </div>
       )}
 
       {mode === 'renaming' && (
