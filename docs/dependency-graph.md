@@ -53,7 +53,14 @@ subgraph src["src"]
     src_client_pin_icon_ts["pin-icon.ts"]
     src_client_main_tsx["main.tsx"]
     subgraph src_client_styles["styles"]
+      src_client_styles_areas_css["areas.css"]
       src_client_styles_global_css["global.css"]
+      src_client_styles_home_css["home.css"]
+      src_client_styles_library_css["library.css"]
+      src_client_styles_open_map_css["open-map.css"]
+      src_client_styles_pickers_css["pickers.css"]
+      src_client_styles_shared_css["shared.css"]
+      src_client_styles_tool_cards_css["tool-cards.css"]
     end
   end
   subgraph src_shared["shared"]
@@ -200,7 +207,14 @@ src_client_components_MapChoices_tsx-->src_client_folder_view_ts
 src_client_components_MapChoices_tsx-->src_client_components_FolderIcon_tsx
 src_client_components_MapChoices_tsx-->src_client_components_MapThumbnail_tsx
 src_client_main_tsx-->src_client_App_tsx
+src_client_main_tsx-->src_client_styles_areas_css
 src_client_main_tsx-->src_client_styles_global_css
+src_client_main_tsx-->src_client_styles_home_css
+src_client_main_tsx-->src_client_styles_library_css
+src_client_main_tsx-->src_client_styles_open_map_css
+src_client_main_tsx-->src_client_styles_pickers_css
+src_client_main_tsx-->src_client_styles_shared_css
+src_client_main_tsx-->src_client_styles_tool_cards_css
 src_server_app_ts-->src_shared_api_ts
 src_server_app_ts-->src_shared_folders_ts
 src_server_app_ts-->src_shared_map_ts

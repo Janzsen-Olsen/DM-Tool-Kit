@@ -2,7 +2,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+// Later files may adjust earlier ones, so the order matters.
 import './styles/global.css';
+import './styles/shared.css';
+import './styles/home.css';
+import './styles/library.css';
+import './styles/open-map.css';
+import './styles/areas.css';
+import './styles/tool-cards.css';
+import './styles/pickers.css';
 
 const root = document.getElementById('root');
 if (!root) {

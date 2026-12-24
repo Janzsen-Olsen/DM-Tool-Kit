@@ -57,7 +57,8 @@ The server and the browser app never import each other. They meet only through
 | `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the two layers it shows (`AreaLayer`, `DraftLayer`) draw with Leaflet |
 | `src/client/map-position.ts`             | Converts between our points (0 to 1) and Leaflet's positions                                      |
 | `src/client/outline.ts`                  | Outline helpers: which area is larger, and ids for new areas                                      |
-| `src/client/styles/global.css`           | The whole look: colours, fonts and spacing set once at the top                                    |
+| `src/client/styles/global.css`           | Colours, fonts and spacing, set once for the whole app                                            |
+| `src/client/styles/` (the other files)   | The look of one part of the app each, such as `library.css` for the list of maps                  |
 
 ## Campaign folder format
 
@@ -140,7 +141,7 @@ is linked. `folders-file.ts` makes the changes, sent to `/api/folders/<id>` and
    clickable. `src/client/pin-icon.ts` holds the pin's drawing, with or without the DM's
    own picture.
    Both are invisible until the mouse is over one, unless the DM chooses **Show areas**;
-   `global.css` does the hiding.
+   `areas.css` does the hiding.
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
    it, writes it into the map file and answers with the whole map.
 

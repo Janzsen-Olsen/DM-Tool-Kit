@@ -1,0 +1,147 @@
+/* Choosing a color, a picture or a map from a list. */
+
+.look-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.color-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.color-list__choice {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+}
+
+.color-list__choice:hover {
+  filter: brightness(1.15);
+}
+
+.color-list__choice[aria-pressed='true'],
+.color-list__any[data-chosen='true'] input {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.color-list__any {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-2);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.color-list__any input {
+  width: 40px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
+/* The maps an area can open. A long list scrolls instead of covering the map. */
+.map-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.map-choices__choice {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.map-choices__choice:hover {
+  background: var(--color-surface-raised);
+}
+
+.map-choices__choice[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.map-choices__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.map-choices__detail,
+.map-choices__place {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.map-choices__place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+/* The pictures a pin or folder can have. A long list scrolls instead of covering the map. */
+.picture-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: var(--space-2);
+  max-height: 240px;
+  padding: 2px; /* Room for the outline around a chosen picture. */
+  overflow-y: auto;
+}
+
+.picture-list__choice {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
+.picture-list__choice:hover {
+  border-color: var(--color-accent);
+}
+
+.picture-list__choice[aria-pressed='true'] {
+  outline: 2px solid var(--color-accent);
+}
+
+.picture-list__choice .map-thumbnail {
+  width: 100%;
+  height: 100%;
+}
+
+.picture-list__choice img {
+  width: 100%;
+  height: 100%;
+}

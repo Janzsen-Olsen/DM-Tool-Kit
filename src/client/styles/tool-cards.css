@@ -1,0 +1,86 @@
+/* The buttons and cards in the corner of an open map. */
+
+.map-workspace {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Sits above Leaflet's own buttons, which use layer 1000. */
+.map-workspace__tools {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+/* In a narrow window the buttons wrap, and stay clear of the zoom buttons on the left. */
+.map-workspace__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100vw - 96px);
+  gap: var(--space-2);
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 320px;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.tool-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tool-card__title {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.tool-card__name {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.tool-card__text {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.tool-card__error {
+  font-size: 14px;
+  color: var(--color-error);
+}
+
+.tool-card__buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.area-link {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.area-link__open {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
