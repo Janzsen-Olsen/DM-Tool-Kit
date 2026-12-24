@@ -9,8 +9,11 @@ import { deleteArea, saveArea } from '../api';
 import { newAreaId } from '../outline';
 import { canShow, startShowing } from '../show-mode';
 import { AreaNameForm } from './AreaNameForm';
+import { AreasMenu } from './AreasMenu';
 import type { AreaDraft } from './DraftLayer';
 import { DrawingCard } from './DrawingCard';
+import { EditAreasCard } from './EditAreasCard';
+import { FullscreenButton } from './FullscreenButton';
 import { MapViewer } from './MapViewer';
 import { PlacePinCard } from './PlacePinCard';
 import { SelectedAreaCard } from './SelectedAreaCard';
@@ -28,7 +31,10 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
   const [map, setMap] = useState(initialMap);
   const [selectedAreaId, setSelectedAreaId] = useState<string>();
   const [areasShown, setAreasShown] = useState(false);
-  /** While editing, clicking a linked area shows its card instead of opening its map. */
+  /**
+   * While editing, new areas can be added, and clicking a linked area shows its card
+   * instead of opening its map.
+   */
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<AreaDraft>();
   const selectedArea = map.areas.find((area) => area.id === selectedAreaId);
@@ -50,12 +56,11 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
   function handleShow() {
     setSelectedAreaId(undefined);
     setAreasShown(false);
-    setIsEditing(false);
     startShowing();
   }
 
-  function toggleEditing() {
-    setIsEditing(!isEditing);
+  function switchEditing(isOn: boolean) {
+    setIsEditing(isOn);
     setSelectedAreaId(undefined);
   }
 
@@ -89,35 +94,24 @@ export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapW
       />
 
       <div className="map-workspace__tools">
-        <div className="map-workspace__buttons">
-          {!isEditing && (
-            <button
-              type="button"
-              className="button button--secondary"
-              onClick={() => setAreasShown(!areasShown)}
-            >
-              {areasShown ? 'Hide areas' : 'Show areas'}
-            </button>
-          )}
-          {!draft && (
-            <>
-              <button type="button" className="button button--secondary" onClick={toggleEditing}>
-                {isEditing ? 'Done editing' : 'Edit areas'}
-              </button>
-              <button type="button" className="button" onClick={() => startAdding('outline')}>
-                Draw area
-              </button>
-              <button type="button" className="button" onClick={() => startAdding('pin')}>
-                Drop pin
-              </button>
-              {canShow && (
-                <button type="button" className="button" onClick={handleShow}>
-                  Show fullscreen
-                </button>
-              )}
-            </>
-          )}
-        </div>
+        {!draft && !isEditing && (
+          <div className="map-workspace__buttons">
+            <AreasMenu
+              areasShown={areasShown}
+              onToggleShown={() => setAreasShown(!areasShown)}
+              onEdit={() => switchEditing(true)}
+              onDropPin={() => startAdding('pin')}
+            />
+            {canShow && <FullscreenButton onClick={handleShow} />}
+          </div>
+        )}
+        {!draft && isEditing && (
+          <EditAreasCard
+            onDrawArea={() => startAdding('outline')}
+            onDropPin={() => startAdding('pin')}
+            onDone={() => switchEditing(false)}
+          />
+        )}
         {draft?.shape === 'pin' && !draft.isPlaced && (
           <PlacePinCard onCancel={() => setDraft(undefined)} />
         )}
