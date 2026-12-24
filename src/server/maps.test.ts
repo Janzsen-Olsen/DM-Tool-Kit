@@ -1,0 +1,108 @@
+import { existsSync } from 'node:fs';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import type { FastifyInstance } from 'fastify';
+import sharp from 'sharp';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { API_ROUTES, mapUrl, tileUrl } from '../shared/api';
+import { fullSizeZoom, type MapFile } from '../shared/map';
+import { buildApp } from './app';
+
+let campaignDir: string;
+let app: FastifyInstance;
+
+beforeEach(async () => {
+  campaignDir = await mkdtemp(path.join(tmpdir(), 'dm-tool-kit-test-'));
+  app = buildApp({ campaignDir });
+});
+
+afterEach(async () => {
+  await app.close();
+  await rm(campaignDir, { recursive: true, force: true });
+});
+
+function blankPicture(width: number, height: number) {
+  return sharp({ create: { width, height, channels: 3, background: '#3a6ea5' } });
+}
+
+function upload(title: string, picture: Buffer) {
+  return app.inject({
+    method: 'POST',
+    url: API_ROUTES.maps,
+    query: { title },
+    headers: { 'content-type': 'application/octet-stream' },
+    payload: picture,
+  });
+}
+
+describe('adding a map', () => {
+  it('saves the map, lists it and cuts it into tiles', async () => {
+    const added = await upload('The Coast', await blankPicture(1000, 600).png().toBuffer());
+    expect(added.statusCode).toBe(201);
+    const map: MapFile = added.json();
+    expect(map).toMatchObject({ title: 'The Coast', width: 1000, height: 600 });
+    expect(map.id).toMatch(/^the-coast-[0-9a-f]{6}$/);
+
+    const list = await app.inject({ url: API_ROUTES.maps });
+    expect(list.json()).toEqual({ maps: [map], problems: [] });
+
+    // At full size, 1000 x 600 needs 4 columns and 3 rows of tiles, counted from 0.
+    const zoom = fullSizeZoom(map);
+    const lastTile = await app.inject({ url: tileUrl(map.id, zoom, 2, 3) });
+    expect(lastTile.statusCode).toBe(200);
+    expect(await readdir(path.join(campaignDir, 'tiles', map.id))).toContain(String(zoom));
+    expect(existsSync(path.join(campaignDir, 'tiles', map.id, String(zoom + 1)))).toBe(false);
+  });
+
+  it('turns a sideways phone photo the right way up', async () => {
+    const photo = await blankPicture(400, 300).withMetadata({ orientation: 6 }).jpeg().toBuffer();
+    expect((await upload('Photo', photo)).json()).toMatchObject({ width: 300, height: 400 });
+  });
+
+  it('refuses a file that is not a picture and leaves nothing behind', async () => {
+    const response = await upload('Notes', Buffer.from('not a picture'));
+    expect(response.statusCode).toBe(400);
+    expect(response.json().message).toContain('Use a PNG, JPG or WebP');
+    expect(await readdir(path.join(campaignDir, 'maps'))).toEqual([]);
+  });
+});
+
+describe('opening a map', () => {
+  it('makes the tiles again if they were deleted', async () => {
+    const map: MapFile = (
+      await upload('Town', await blankPicture(300, 300).png().toBuffer())
+    ).json();
+    await rm(path.join(campaignDir, 'tiles'), { recursive: true });
+
+    const opened = await app.inject({ url: mapUrl(map.id) });
+    expect(opened.json()).toEqual(map);
+    expect((await app.inject({ url: tileUrl(map.id, 0, 0, 0) })).statusCode).toBe(200);
+  });
+
+  it('says so when the map does not exist', async () => {
+    const response = await app.inject({ url: mapUrl('nowhere') });
+    expect(response.statusCode).toBe(404);
+    expect(response.json().message).toBe('That map is not in this campaign.');
+  });
+});
+
+describe('listing maps', () => {
+  it('is empty for a campaign with no maps folder', async () => {
+    const response = await app.inject({ url: API_ROUTES.maps });
+    expect(response.json()).toEqual({ maps: [], problems: [] });
+  });
+
+  it('reports a broken map file and still lists the others', async () => {
+    const map: MapFile = (
+      await upload('Town', await blankPicture(300, 300).png().toBuffer())
+    ).json();
+    await writeFile(path.join(campaignDir, 'maps', 'broken.json'), '{ not json');
+
+    const response = await app.inject({ url: API_ROUTES.maps });
+    expect(response.json().maps).toEqual([map]);
+    expect(response.json().problems).toEqual([
+      'maps/broken.json could not be read, so that map is not listed.',
+    ]);
+  });
+});

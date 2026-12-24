@@ -17,3 +17,8 @@ coverage/
 # Local settings that may hold secrets
 .env
 .env.*
+
+# Maps added while trying the app out. Real campaign maps never belong in this repository
+sample-campaign/maps/*
+!sample-campaign/maps/README.md
+sample-campaign/tiles/

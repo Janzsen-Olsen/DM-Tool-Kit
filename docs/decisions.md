@@ -63,3 +63,27 @@ covers only the app's packages. Revisit if Step 1's own use of sharp needs it.
 
 The index is a plain JSON file and the search compares every chunk. That is instant at
 this size; switch to a vector database only if searches become slow.
+
+## 10. sharp's LGPL picture library is allowed (2026-12-23)
+
+sharp, chosen in decision 3, reads pictures with libvips, which is LGPL-3.0. That is not
+on decision 7's list. LGPL allows selling an app that uses the library, as long as the
+library stays a separate, replaceable file and its licence notice is included. sharp
+already ships it as a separate file. The licence check allows LGPL for sharp's own
+packages only. Before selling, include the notice and confirm this with a lawyer. Only
+`src/server/tile-maker.ts` uses sharp, so it can be swapped out.
+
+## 11. Pictures are uploaded as the plain request body (2026-12-23)
+
+The app sends a picture as the whole body of the request, not as a web form. The server
+can save it to disk as it arrives, no extra package is needed, and browsers stop other
+websites from sending files to the server this way.
+
+## 12. Wonderdraft project files are not imported (2026-12-23)
+
+A `.wonderdraft_map` file has no finished picture in it. It stores the land shape, the
+ground and water colours, and a list of labels and symbols: which piece of Wonderdraft's
+art to draw, and where. The art itself is not in the file and belongs to Wonderdraft, so
+we could not show the map as it looks without copying it. The app offers these files in
+its file window only to explain how to export a PNG. The positions of labels and symbols
+can be read, which could one day suggest clickable areas.
