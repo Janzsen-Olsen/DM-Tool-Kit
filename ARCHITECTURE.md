@@ -41,7 +41,8 @@ The server and the browser app never import each other. They meet only through
 | `src/server/campaign-folder.ts`          | Reads `campaign.json` from disk                                                                   |
 | `src/shared/map.ts`                      | The map file format, and the tile numbers both sides rely on                                      |
 | `src/server/map-folder.ts`               | The only code that reads and saves maps on disk                                                   |
-| `src/server/tile-maker.ts`               | Cuts a map picture into tiles; the only code that uses sharp                                      |
+| `src/server/pin-image-folder.ts`         | Saves the DM's own pictures for pins                                                              |
+| `src/server/tile-maker.ts`               | Cuts maps into tiles and shrinks pin pictures; the only code that uses sharp                      |
 | `src/server/app.ts`                      | The server's routes. Built without starting, so tests use it                                      |
 | `src/server/main.ts`                     | Starts the server and reads its settings                                                          |
 | `src/client/api.ts`                      | The only code in the app that calls the server                                                    |
@@ -62,6 +63,7 @@ my-campaign/
   maps/
     <id>.png        a map picture, exactly as the DM added it (or .jpg, .webp)
     <id>.json       its map file (src/shared/map.ts)
+  pin-images/       the DM's own pictures for pins, shrunk; pins refer to them by name
   deleted-maps/     the picture and map file of each map the DM deleted
   tiles/<id>/       cut from the picture; safe to delete, remade when the map is opened
 ```
@@ -71,9 +73,9 @@ A map file holds `formatVersion`, `id`, `title`, `image` (the picture's file nam
 by it.
 
 Each area has an `id`, a `name`, a `shape` and `points`, as fractions of the image (0 to
-1). An `outline` has three points or more, its corners in order. A `pin` has one. Files
-saved before areas existed have no `areas`, which means none. Planned for Step 3: `opens`,
-the id of the map one layer down.
+1). An `outline` has three points or more, its corners in order. A `pin` has one, and may
+have an `image`: a file name in `pin-images/`. Files saved before areas existed have no
+`areas`, which means none. Planned for Step 3: `opens`, the id of the map one layer down.
 
 Files carry a `formatVersion`. Bump it only for changes old files must be converted for.
 
@@ -111,11 +113,16 @@ whole map in one tile, and each level doubles the detail up to the picture's ful
    `SelectedAreaCard`) and the map tell it about clicks.
 2. `MapViewer` starts Leaflet. `DraftLayer` draws the area being added and `AreaLayer`
    draws the saved ones, largest first with pins on top, so a city inside a kingdom stays
-   clickable. `src/client/pin-icon.ts` holds the pin's drawing.
+   clickable. `src/client/pin-icon.ts` holds the pin's drawing, with or without the DM's
+   own picture.
    Both are invisible until the mouse is over one, unless the DM chooses **Show areas**;
    `global.css` does the hiding.
 3. Saving sends that one area to `PUT /api/maps/<id>/areas/<area id>`. The server checks
    it, writes it into the map file and answers with the whole map.
+
+A pin's own picture is sent first, to `POST /api/pin-images`. `pin-image-folder.ts` saves a
+small copy and answers with its name, and the app then saves the pin with that `image`.
+Pins can share a picture, so deleting a pin leaves the picture's file in place.
 
 ## Developer tools
 

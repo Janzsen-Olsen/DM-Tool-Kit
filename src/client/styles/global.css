@@ -585,6 +585,10 @@ p {
   fill: var(--color-bg);
 }
 
+.map-pin__picture {
+  clip-path: circle(50%);
+}
+
 .map-pin:hover svg {
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 50%)) brightness(1.15);
 }

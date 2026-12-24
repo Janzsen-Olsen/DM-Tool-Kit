@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { API_ROUTES, areaUrl, mapUrl, tileUrl } from '../shared/api';
+import { API_ROUTES, areaUrl, mapUrl, pinImageUrl, tileUrl } from '../shared/api';
 import { fullSizeZoom, type MapFile } from '../shared/map';
 import { buildApp } from './app';
 
@@ -201,6 +201,47 @@ describe('areas', () => {
 
   it('says so when the map does not exist', async () => {
     expect((await save('nowhere', 'area-1', northreach)).statusCode).toBe(404);
+  });
+});
+
+describe('pin pictures', () => {
+  function uploadPinPicture(picture: Buffer) {
+    return app.inject({
+      method: 'POST',
+      url: API_ROUTES.pinImages,
+      headers: { 'content-type': 'application/octet-stream' },
+      payload: picture,
+    });
+  }
+
+  it('shrinks a picture, saves it and puts it on a pin', async () => {
+    const added = await uploadPinPicture(await blankPicture(900, 500).png().toBuffer());
+    expect(added.statusCode).toBe(201);
+    const { image } = added.json();
+    const picture = await app.inject({ url: pinImageUrl(image) });
+    expect(await sharp(picture.rawPayload).metadata()).toMatchObject({ width: 256, height: 256 });
+
+    const map = await addTown();
+    const pin = { name: 'Dragon', shape: 'pin', points: [{ x: 0.5, y: 0.5 }], image };
+    const saved = await app.inject({
+      method: 'PUT',
+      url: areaUrl(map.id, 'area-1'),
+      payload: pin,
+    });
+    expect(saved.json().areas).toEqual([{ id: 'area-1', ...pin }]);
+  });
+
+  it('keeps one file when the same picture is added twice', async () => {
+    const picture = await blankPicture(300, 300).png().toBuffer();
+    const names = [await uploadPinPicture(picture), await uploadPinPicture(picture)];
+    expect(names[0]?.json()).toEqual(names[1]?.json());
+    expect(await readdir(path.join(campaignDir, 'pin-images'))).toHaveLength(1);
+  });
+
+  it('refuses a file that is not a picture', async () => {
+    const response = await uploadPinPicture(Buffer.from('not a picture'));
+    expect(response.statusCode).toBe(400);
+    expect(response.json().message).toContain('Use a PNG, JPG or WebP');
   });
 });
 

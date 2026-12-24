@@ -11,6 +11,7 @@ import {
   type CampaignResponse,
   type MapListResponse,
   type MapResponse,
+  type PinImageResponse,
   type RenameMapRequest,
   type SaveAreaRequest,
 } from '../shared/api';
@@ -118,4 +119,17 @@ export function saveArea(mapId: string, { id, ...area }: Area): Promise<MapRespo
 /** Removes an area from its map. If it fails, the promise rejects with an ApiError. */
 export function deleteArea(mapId: string, areaId: string): Promise<MapResponse> {
   return requestJson(areaUrl(mapId, areaId), { method: 'DELETE' });
+}
+
+/**
+ * Adds a picture for pins and gives back its name, to save as a pin's `image`. If it
+ * fails, the promise rejects with an ApiError.
+ */
+export async function addPinImage(picture: File): Promise<string> {
+  const answer = await requestJson<PinImageResponse>(API_ROUTES.pinImages, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: picture,
+  });
+  return answer.image;
 }

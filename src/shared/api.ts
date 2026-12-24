@@ -17,6 +17,8 @@ export const API_ROUTES = {
   maps: '/api/maps',
   /** Tile pictures live under here. Build a full address with `tileUrl`. */
   tiles: '/api/tiles',
+  /** POST adds a picture for a pin: it is the request body. GET fetches one by name. */
+  pinImages: '/api/pin-images',
 } as const;
 
 /** The answer from `API_ROUTES.campaign` when the campaign loaded. */
@@ -48,6 +50,14 @@ export function tileUrl(
   return `${API_ROUTES.tiles}/${mapId}/${zoom}/${row}/${column}.webp`;
 }
 
+/** The address of one pin picture. */
+export function pinImageUrl(image: string): string {
+  return `${API_ROUTES.pinImages}/${image}`;
+}
+
+/** The largest picture file a pin will take: 50 MB. It is shrunk when saved. */
+export const MAX_PIN_IMAGE_BYTES = 50 * 1024 ** 2;
+
 /** The answer when listing maps. */
 export interface MapListResponse {
   maps: MapFile[];
@@ -61,7 +71,14 @@ export interface RenameMapRequest {
 }
 
 /** What the app sends to save an area. Its id is already in the address. */
-export type SaveAreaRequest = Omit<Area, 'id'>;
+export type SaveAreaRequest = WithoutId<Area>;
+/** Leaves each kind of area its own fields, which a plain `Omit` would not. */
+type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never;
+
+/** The answer after adding a pin picture: the name to save as the pin's `image`. */
+export interface PinImageResponse {
+  image: string;
+}
 
 /** The answer when opening one map, or after adding or changing one. */
 export type MapResponse = MapFile;

@@ -39,6 +39,13 @@ describe('mapSchema', () => {
     expect(mapSchema.safeParse({ ...validMap, areas: [twoPoints] }).success).toBe(false);
   });
 
+  it('refuses a pin picture that could point outside the pin-images folder', () => {
+    const pin = { id: 'area-2', name: 'Riverton', shape: 'pin', points: [{ x: 0.3, y: 0.4 }] };
+    const withImage = (image: string) => ({ ...validMap, areas: [{ ...pin, image }] });
+    expect(mapSchema.safeParse(withImage('0123456789abcdef.webp')).success).toBe(true);
+    expect(mapSchema.safeParse(withImage('../secrets.webp')).success).toBe(false);
+  });
+
   it('refuses an area that lies outside the map', () => {
     const [area] = validMap.areas;
     const points = [{ x: 1.5, y: 0 }, ...(area?.points ?? [])];

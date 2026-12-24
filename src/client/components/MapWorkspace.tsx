@@ -102,6 +102,10 @@ export function MapWorkspace({ initialMap }: { initialMap: MapFile }) {
             key={selectedArea.id}
             area={selectedArea}
             onRename={async (name) => setMap(await saveArea(map.id, { ...selectedArea, name }))}
+            onPictureChange={async (image) => {
+              if (selectedArea.shape !== 'pin') return;
+              setMap(await saveArea(map.id, { ...selectedArea, image }));
+            }}
             onDelete={async () => setMap(await deleteArea(map.id, selectedArea.id))}
           />
         )}

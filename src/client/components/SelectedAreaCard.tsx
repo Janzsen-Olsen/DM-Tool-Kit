@@ -1,16 +1,24 @@
-/** Shown when an area or pin is clicked: its name, and buttons to rename or delete it. */
+/** Shown when an area or pin is clicked: its name, and buttons to change or delete it. */
 import { useState } from 'react';
 import type { ApiError } from '../../shared/api';
 import type { Area } from '../../shared/map';
 import { AreaNameForm } from './AreaNameForm';
+import { PinPictureButtons } from './PinPictureButtons';
 
 interface SelectedAreaCardProps {
   area: Area;
   onRename: (name: string) => Promise<void>;
+  /** Only used for pins. */
+  onPictureChange: (image: string | undefined) => Promise<void>;
   onDelete: () => Promise<void>;
 }
 
-export function SelectedAreaCard({ area, onRename, onDelete }: SelectedAreaCardProps) {
+export function SelectedAreaCard({
+  area,
+  onRename,
+  onPictureChange,
+  onDelete,
+}: SelectedAreaCardProps) {
   const isPin = area.shape === 'pin';
   const [mode, setMode] = useState<'viewing' | 'renaming' | 'deleting'>('viewing');
   const [isDeleting, setIsDeleting] = useState(false);
@@ -52,6 +60,9 @@ export function SelectedAreaCard({ area, onRename, onDelete }: SelectedAreaCardP
               Delete
             </button>
           </div>
+          {area.shape === 'pin' && (
+            <PinPictureButtons hasPicture={area.image !== undefined} onChange={onPictureChange} />
+          )}
         </>
       )}
 
