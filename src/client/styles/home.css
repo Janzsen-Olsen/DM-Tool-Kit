@@ -1,0 +1,85 @@
+/* The home screen: the page around it, the bar at the top and the campaign's name. */
+
+/* ---------- App frame ---------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app__main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6);
+}
+
+.app__footer {
+  padding: var(--space-6);
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Header ---------- */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(18 20 24 / 85%);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.app-header__name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.logo-mark {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+/* ---------- Campaign overview ---------- */
+
+.campaign {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.campaign__hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.campaign__name {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.campaign__tagline {
+  max-width: 60ch;
+  font-size: 17px;
+  color: var(--color-text-muted);
+}

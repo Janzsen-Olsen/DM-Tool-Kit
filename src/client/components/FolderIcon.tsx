@@ -9,7 +9,7 @@ import type { Folder } from '../../shared/folders';
 type FolderIconProps = Partial<Pick<Folder, 'color' | 'image'>>;
 
 export function FolderIcon({ color, image }: FolderIconProps) {
-  // Without a color of its own, global.css gives it the app's accent color.
+  // Without a color of its own, library.css gives it the app's accent color.
   const style = color ? ({ '--folder-color': color } as CSSProperties) : undefined;
 
   if (image) {

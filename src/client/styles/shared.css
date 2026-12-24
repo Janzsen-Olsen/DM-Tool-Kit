@@ -1,0 +1,191 @@
+/* Pieces used on more than one screen: panels, buttons, text boxes, notices and messages. */
+
+/* ---------- Shared pieces ---------- */
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap; /* The buttons go below a long folder path instead of squashing it. */
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panel__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* ---------- Buttons and notices ---------- */
+
+.button {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  cursor: pointer;
+}
+
+.button:hover {
+  filter: brightness(1.1);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button--quiet {
+  color: var(--color-text-muted);
+  background: transparent;
+}
+
+.button--quiet:hover {
+  color: var(--color-text);
+  background: var(--color-border);
+}
+
+.button--secondary {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.button--danger {
+  background: var(--color-error);
+}
+
+.text-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.notice {
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.notice--error {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+/* ---------- Empty state ---------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+}
+
+.empty-state__title {
+  font-weight: 600;
+}
+
+.empty-state__text {
+  max-width: 42ch;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Status panel (loading and errors) ---------- */
+
+.status-panel {
+  max-width: 560px;
+  margin: var(--space-12) auto 0;
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.status-panel--error {
+  text-align: left;
+  border-color: rgb(224 122 107 / 40%);
+  background: var(--color-error-soft);
+}
+
+.status-panel__title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.status-panel--error .status-panel__title {
+  color: var(--color-error);
+}
+
+.status-panel__message {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.status-panel__details {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-6);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+}

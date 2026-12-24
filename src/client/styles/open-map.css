@@ -1,0 +1,97 @@
+/* The screen for one open map: the way back up, and the map with its zoom buttons. */
+
+.map-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.map-screen__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.map-trail {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* On the home screen there is room for a long path, so nothing is cut off. */
+.map-trail--wrapping {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.map-trail > * + *::before {
+  content: '›';
+  display: inline-block; /* Keeps the link's underline off the arrow. */
+  margin-right: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.map-trail__link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.map-trail__link:first-child {
+  flex-shrink: 0;
+}
+
+.map-trail__link:hover {
+  text-decoration: underline;
+}
+
+.map-trail__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* Two class names, so this wins over Leaflet's own light grey background. */
+.map-viewer.leaflet-container {
+  flex: 1;
+  background: var(--color-bg);
+}
+
+/*
+ * At in-between zoom levels, rounding leaves hairline seams where tiles meet. Making
+ * each 256px tile one pixel larger lets neighbours overlap and hides them. Leaflet sets
+ * the size on each tile directly, so only !important can change it.
+ */
+.map-viewer.leaflet-container img.leaflet-tile {
+  width: 257px !important;
+  height: 257px !important;
+  mix-blend-mode: normal;
+}
+
+.map-viewer .leaflet-bar a {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.map-viewer .leaflet-bar a:hover {
+  background: var(--color-surface-raised);
+}
+
+.map-viewer .leaflet-bar a.leaflet-disabled {
+  color: var(--color-text-muted);
+  opacity: 0.6;
+}
+
+.map-viewer[data-placing='true'].leaflet-container {
+  cursor: crosshair;
+}
