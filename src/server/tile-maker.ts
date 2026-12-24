@@ -1,5 +1,5 @@
 /**
- * Cuts a map picture into small square tiles.
+ * Cuts a map picture into small square tiles, and shrinks pictures for pins.
  *
  * A Wonderdraft map can be too big for a browser to draw smoothly in one piece. The
  * viewer instead loads only the tiles that are on screen, at the detail it needs.
@@ -26,10 +26,10 @@ export interface PictureInfo {
   fileEnding: string;
 }
 
-/** Reads a picture's size and format, or returns undefined if it is not one we can open. */
-export async function inspectPicture(picturePath: string): Promise<PictureInfo | undefined> {
+/** Reads a picture's size and format (from a file's path or its contents), or returns undefined if it is not one we can open. */
+export async function inspectPicture(picture: string | Buffer): Promise<PictureInfo | undefined> {
   try {
-    const { format, autoOrient } = await sharp(picturePath, {
+    const { format, autoOrient } = await sharp(picture, {
       limitInputPixels: MAX_PIXELS,
     }).metadata();
     const fileEnding = FILE_ENDINGS[format];
@@ -62,4 +62,16 @@ export async function makeTiles(picturePath: string, tilesDir: string): Promise<
     await rm(unfinishedDir, { recursive: true, force: true });
     throw error;
   }
+}
+
+/** Pins are drawn small, so this stays sharp even on a high-resolution screen. */
+const PIN_PICTURE_SIZE = 256;
+
+/** Crops a picture to a small square around its middle. See-through parts stay so. */
+export async function makePinPicture(picture: Buffer): Promise<Buffer> {
+  return sharp(picture, { limitInputPixels: MAX_PIXELS })
+    .autoOrient()
+    .resize(PIN_PICTURE_SIZE, PIN_PICTURE_SIZE, { fit: 'cover' })
+    .webp({ quality: 88 })
+    .toBuffer();
 }

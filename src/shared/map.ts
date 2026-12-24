@@ -32,6 +32,9 @@ export type MapPoint = z.infer<typeof pointSchema>;
 /** The fewest points that enclose any space. */
 export const MIN_OUTLINE_POINTS = 3;
 
+/** Pin pictures are named by the server from what is in them. No folders allowed. */
+const PIN_IMAGE_PATTERN = /^[0-9a-f]{16}\.webp$/;
+
 /** What every area has, however it is marked. */
 const areaBasics = {
   /** Permanent, like a map's id. Only unique within its own map. */
@@ -55,6 +58,8 @@ export const areaSchema = z.discriminatedUnion('shape', [
     shape: z.literal('pin'),
     /** The one spot the pin's tip touches. */
     points: z.array(pointSchema).length(1, 'A pin needs exactly 1 point.'),
+    /** The DM's own picture, a file name in `pin-images/`. Left out for a standard pin. */
+    image: z.string().regex(PIN_IMAGE_PATTERN, 'That is not a pin picture.').optional(),
   }),
 ]);
 

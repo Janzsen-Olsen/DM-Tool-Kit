@@ -12,9 +12,11 @@ import {
   API_ROUTES,
   areaUrl,
   mapUrl,
+  MAX_PIN_IMAGE_BYTES,
   type ApiError,
   type CampaignResponse,
   type MapResponse,
+  type PinImageResponse,
   type RenameMapRequest,
   type SaveAreaRequest,
 } from '../shared/api';
@@ -30,14 +32,19 @@ import {
   saveArea,
   tilesDir,
 } from './map-folder';
+import { addPinImage, pinImagesDir } from './pin-image-folder';
 
-/** The largest picture file the app will take: 1 GB. */
+/** The largest map picture the app will take: 1 GB. */
 const MAX_UPLOAD_BYTES = 1024 ** 3;
 
 /** A title must have at least one character that is not a space. */
 const TITLE_RULE = { type: 'string', pattern: '\\S', maxLength: MAX_TITLE_LENGTH };
 
 const MAP_NOT_FOUND: ApiError = { message: 'That map is not in this campaign.' };
+
+const NOT_A_PICTURE: ApiError = {
+  message: 'That file could not be opened as a picture. Use a PNG, JPG or WebP image.',
+};
 
 export interface AppOptions {
   /** The campaign folder to read from. */
@@ -142,16 +149,29 @@ export function buildApp(options: AppOptions): FastifyInstance {
     },
     async (request, reply) => {
       const map = await addMap(options.campaignDir, request.query.title, request.body);
-      if (!map) {
-        const error: ApiError = {
-          message: 'That file could not be opened as a picture. Use a PNG, JPG or WebP image.',
-        };
-        return reply.code(400).send(error);
-      }
+      if (!map) return reply.code(400).send(NOT_A_PICTURE);
       const body: MapResponse = map;
       return reply.code(201).send(body);
     },
   );
+
+  app.post<{ Body: Readable }>(
+    API_ROUTES.pinImages,
+    { bodyLimit: MAX_PIN_IMAGE_BYTES },
+    async (request, reply) => {
+      const image = await addPinImage(options.campaignDir, request.body);
+      if (!image) return reply.code(400).send(NOT_A_PICTURE);
+      const body: PinImageResponse = { image };
+      return reply.code(201).send(body);
+    },
+  );
+
+  app.register(fastifyStatic, {
+    root: pinImagesDir(options.campaignDir),
+    prefix: `${API_ROUTES.pinImages}/`,
+    decorateReply: false,
+    suppressWarning: true, // The folder does not exist until the first picture is added.
+  });
 
   app.register(fastifyStatic, {
     root: tilesDir(options.campaignDir),

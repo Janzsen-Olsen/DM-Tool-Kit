@@ -58,7 +58,7 @@ function createShape(
   const [spot] = positions;
   if (area.shape === 'pin' && spot) {
     return Leaflet.marker(spot, {
-      icon: pinIcon(isSelected),
+      icon: pinIcon(isSelected, area.image),
       alt: area.name,
       interactive: isClickable,
       keyboard: isClickable,
