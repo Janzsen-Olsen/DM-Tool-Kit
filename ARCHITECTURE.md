@@ -59,6 +59,7 @@ my-campaign/
   maps/
     <id>.png        a map picture, exactly as the DM added it (or .jpg, .webp)
     <id>.json       its map file (src/shared/map.ts)
+  deleted-maps/     the picture and map file of each map the DM deleted
   tiles/<id>/       cut from the picture; safe to delete, remade when the map is opened
 ```
 
@@ -88,6 +89,15 @@ Files carry a `formatVersion`. Bump it only for changes old files must be conver
 
 Tiles are 256 pixel squares at `tiles/<id>/<zoom>/<row>/<column>.webp`. Zoom 0 fits the
 whole map in one tile, and each level doubles the detail up to the picture's full size.
+
+## How a map is renamed or deleted
+
+`MapRow` in the map list sends the change to the map's own address (`PATCH` or `DELETE`
+`/api/maps/<id>`), and `map-folder.ts` makes it on disk. Then the list loads again.
+
+- **Rename** changes only the `title` in the map file. The `id` and file names stay.
+- **Delete** moves the picture and map file to `deleted-maps/` and removes the tiles. To
+  bring a map back, move both files into `maps/` again.
 
 ## Developer tools
 

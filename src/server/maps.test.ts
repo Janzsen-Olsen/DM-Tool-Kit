@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
@@ -36,6 +36,10 @@ function upload(title: string, picture: Buffer) {
   });
 }
 
+async function addTown(): Promise<MapFile> {
+  return (await upload('Town', await blankPicture(300, 300).png().toBuffer())).json();
+}
+
 describe('adding a map', () => {
   it('saves the map, lists it and cuts it into tiles', async () => {
     const added = await upload('The Coast', await blankPicture(1000, 600).png().toBuffer());
@@ -70,9 +74,7 @@ describe('adding a map', () => {
 
 describe('opening a map', () => {
   it('makes the tiles again if they were deleted', async () => {
-    const map: MapFile = (
-      await upload('Town', await blankPicture(300, 300).png().toBuffer())
-    ).json();
+    const map = await addTown();
     await rm(path.join(campaignDir, 'tiles'), { recursive: true });
 
     const opened = await app.inject({ url: mapUrl(map.id) });
@@ -87,6 +89,58 @@ describe('opening a map', () => {
   });
 });
 
+describe('renaming a map', () => {
+  function sendNewTitle(id: string, title: string) {
+    return app.inject({ method: 'PATCH', url: mapUrl(id), payload: { title } });
+  }
+
+  it('changes the title and nothing else', async () => {
+    const map = await addTown();
+    const renamed = await sendNewTitle(map.id, '  Riverton  ');
+    expect(renamed.json()).toEqual({ ...map, title: 'Riverton' });
+    expect((await app.inject({ url: mapUrl(map.id) })).json()).toEqual(renamed.json());
+    expect((await readdir(path.join(campaignDir, 'maps'))).sort()).toEqual(
+      [`${map.id}.json`, map.image].sort(),
+    );
+  });
+
+  it('refuses an empty title and keeps the old one', async () => {
+    const map = await addTown();
+    expect((await sendNewTitle(map.id, '   ')).statusCode).toBe(400);
+    expect((await app.inject({ url: mapUrl(map.id) })).json()).toEqual(map);
+  });
+
+  it('says so when the map does not exist', async () => {
+    expect((await sendNewTitle('nowhere', 'Riverton')).statusCode).toBe(404);
+  });
+});
+
+describe('deleting a map', () => {
+  it('takes it off the list but keeps its files, so it can be brought back', async () => {
+    const map = await addTown();
+    const other = await addTown();
+    const deleted = await app.inject({ method: 'DELETE', url: mapUrl(map.id) });
+    expect(deleted.statusCode).toBe(204);
+
+    const list = await app.inject({ url: API_ROUTES.maps });
+    expect(list.json()).toEqual({ maps: [other], problems: [] });
+    expect(existsSync(path.join(campaignDir, 'tiles', map.id))).toBe(false);
+
+    for (const fileName of [`${map.id}.json`, map.image]) {
+      await rename(
+        path.join(campaignDir, 'deleted-maps', fileName),
+        path.join(campaignDir, 'maps', fileName),
+      );
+    }
+    expect((await app.inject({ url: mapUrl(map.id) })).json()).toEqual(map);
+  });
+
+  it('says so when the map does not exist', async () => {
+    const response = await app.inject({ method: 'DELETE', url: mapUrl('nowhere') });
+    expect(response.statusCode).toBe(404);
+  });
+});
+
 describe('listing maps', () => {
   it('is empty for a campaign with no maps folder', async () => {
     const response = await app.inject({ url: API_ROUTES.maps });
@@ -94,9 +148,7 @@ describe('listing maps', () => {
   });
 
   it('reports a broken map file and still lists the others', async () => {
-    const map: MapFile = (
-      await upload('Town', await blankPicture(300, 300).png().toBuffer())
-    ).json();
+    const map = await addTown();
     await writeFile(path.join(campaignDir, 'maps', 'broken.json'), '{ not json');
 
     const response = await app.inject({ url: API_ROUTES.maps });

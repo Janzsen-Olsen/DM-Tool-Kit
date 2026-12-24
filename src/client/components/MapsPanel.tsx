@@ -1,12 +1,11 @@
 /** The campaign's list of maps, with a button to add another. */
 import { useMaps } from '../api';
-import { mapAddress } from '../navigation';
 import { AddMapButton } from './AddMapButton';
 import { LogoMark } from './LogoMark';
-import { MapThumbnail } from './MapThumbnail';
+import { MapRow } from './MapRow';
 
 export function MapsPanel() {
-  const list = useMaps();
+  const { list, reload } = useMaps();
   const maps = list.status === 'loaded' ? list.data.maps : [];
   const problems = list.status === 'loaded' ? list.data.problems : [];
 
@@ -45,15 +44,7 @@ export function MapsPanel() {
       {maps.length > 0 && (
         <ul className="map-list">
           {maps.map((map) => (
-            <li key={map.id}>
-              <a className="map-list__link" href={mapAddress(map.id)}>
-                <MapThumbnail map={map} />
-                <span className="map-list__title">{map.title}</span>
-                <span className="map-list__size">
-                  {map.width.toLocaleString()} × {map.height.toLocaleString()} px
-                </span>
-              </a>
-            </li>
+            <MapRow key={map.id} map={map} onChanged={reload} />
           ))}
         </ul>
       )}
