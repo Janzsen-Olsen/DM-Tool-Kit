@@ -47,9 +47,9 @@ The server and the browser app never import each other. They meet only through
 | `src/server/main.ts`                     | Starts the server and reads its settings                                                          |
 | `src/client/api.ts`                      | The only code in the app that calls the server                                                    |
 | `src/client/App.tsx`                     | Chooses the screen: campaign home, or one open map                                                |
-| `src/client/navigation.ts`               | Which map is open, kept in the page address (`#/maps/<id>`)                                       |
+| `src/client/navigation.ts`               | Which map is open and the maps above it, kept in the page address                                 |
 | `src/client/picked-file.ts`              | Which files can be picked, and the advice for ones that cannot be added                           |
-| `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing or naming                                   |
+| `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing, naming or editing                          |
 | `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the two layers it shows (`AreaLayer`, `DraftLayer`) draw with Leaflet |
 | `src/client/map-position.ts`             | Converts between our points (0 to 1) and Leaflet's positions                                      |
 | `src/client/outline.ts`                  | Outline helpers: which area is larger, and ids for new areas                                      |
@@ -75,7 +75,8 @@ by it.
 Each area has an `id`, a `name`, a `shape` and `points`, as fractions of the image (0 to
 1). An `outline` has three points or more, its corners in order. A `pin` has one, and may
 have an `image`: a file name in `pin-images/`. Files saved before areas existed have no
-`areas`, which means none. Planned for Step 3: `opens`, the id of the map one layer down.
+`areas`, which means none. Either kind may have `opens`: the id of the map that clicking it
+opens. That map may have been deleted since, so check before opening it.
 
 Files carry a `formatVersion`. Bump it only for changes old files must be converted for.
 
@@ -124,6 +125,15 @@ Pin pictures belong to the campaign, not to one map. `PinPicturePicker` lists th
 `GET /api/pin-images`, and choosing one saves the pin with that `image`. A new picture is
 sent first, to `POST /api/pin-images`; `pin-image-folder.ts` saves a small copy and
 answers with its name. Pins can share a picture, so deleting a pin leaves its file.
+
+## How an area opens another map
+
+1. `MapPicker`, on the area's card, saves the chosen map's id as the area's `opens`.
+2. Clicking a linked area opens its map. `MapWorkspace` decides this: while the DM has
+   **Edit areas** on, or if the linked map was deleted, the click shows the card instead.
+3. The address lists every map on the way down (`#/maps/<world>/<region>/<city>`).
+   `MapTrail` turns that into the links back up. The trail is the way the DM came, not a
+   fixed parent, so one city map can be linked from several maps.
 
 ## Developer tools
 

@@ -1,6 +1,6 @@
 /**
  * An open map and the tools for its areas. This part remembers what the DM is doing
- * (looking, adding an area, or naming it) and saves the result.
+ * (looking, adding an area, naming it or editing) and saves the result.
  */
 import { useState } from 'react';
 import type { Area, MapFile, MapPoint } from '../../shared/map';
@@ -13,16 +13,38 @@ import { MapViewer } from './MapViewer';
 import { PlacePinCard } from './PlacePinCard';
 import { SelectedAreaCard } from './SelectedAreaCard';
 
-export function MapWorkspace({ initialMap }: { initialMap: MapFile }) {
+interface MapWorkspaceProps {
+  initialMap: MapFile;
+  /** Every map in the campaign, or undefined while the list is loading. */
+  allMaps: MapFile[] | undefined;
+  onOpenMap: (mapId: string) => void;
+}
+
+export function MapWorkspace({ initialMap, allMaps, onOpenMap }: MapWorkspaceProps) {
   const [map, setMap] = useState(initialMap);
   const [selectedAreaId, setSelectedAreaId] = useState<string>();
   const [areasShown, setAreasShown] = useState(false);
+  /** While editing, clicking a linked area shows its card instead of opening its map. */
+  const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<AreaDraft>();
   const selectedArea = map.areas.find((area) => area.id === selectedAreaId);
 
   function startAdding(shape: Area['shape']) {
     setSelectedAreaId(undefined);
     setDraft({ shape, points: [], isPlaced: false });
+  }
+
+  function handleAreaClick(areaId: string) {
+    const opens = map.areas.find((area) => area.id === areaId)?.opens;
+    // If the linked map was deleted, the card says so. Until the list loads, assume not.
+    const canOpen = !allMaps || allMaps.some((each) => each.id === opens);
+    if (opens && canOpen && !isEditing) onOpenMap(opens);
+    else setSelectedAreaId(areaId);
+  }
+
+  function toggleEditing() {
+    setIsEditing(!isEditing);
+    setSelectedAreaId(undefined);
   }
 
   function handleMapClick(point: MapPoint) {
@@ -47,24 +69,29 @@ export function MapWorkspace({ initialMap }: { initialMap: MapFile }) {
       <MapViewer
         map={map}
         selectedAreaId={selectedAreaId}
-        areasShown={areasShown}
+        areasShown={areasShown || isEditing}
         draft={draft}
-        onAreaClick={setSelectedAreaId}
+        onAreaClick={handleAreaClick}
         onMapClick={handleMapClick}
         onDraftClose={() => draft && setDraft({ ...draft, isPlaced: true })}
       />
 
       <div className="map-workspace__tools">
         <div className="map-workspace__buttons">
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => setAreasShown(!areasShown)}
-          >
-            {areasShown ? 'Hide areas' : 'Show areas'}
-          </button>
+          {!isEditing && (
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={() => setAreasShown(!areasShown)}
+            >
+              {areasShown ? 'Hide areas' : 'Show areas'}
+            </button>
+          )}
           {!draft && (
             <>
+              <button type="button" className="button button--secondary" onClick={toggleEditing}>
+                {isEditing ? 'Done editing' : 'Edit areas'}
+              </button>
               <button type="button" className="button" onClick={() => startAdding('outline')}>
                 Draw area
               </button>
@@ -101,11 +128,17 @@ export function MapWorkspace({ initialMap }: { initialMap: MapFile }) {
           <SelectedAreaCard
             key={selectedArea.id}
             area={selectedArea}
+            mapId={map.id}
+            allMaps={allMaps}
+            onOpenMap={onOpenMap}
             onRename={async (name) => setMap(await saveArea(map.id, { ...selectedArea, name }))}
             onPictureChange={async (image) => {
               if (selectedArea.shape !== 'pin') return;
               setMap(await saveArea(map.id, { ...selectedArea, image }));
             }}
+            onLinkChange={async (opens) =>
+              setMap(await saveArea(map.id, { ...selectedArea, opens }))
+            }
             onDelete={async () => setMap(await deleteArea(map.id, selectedArea.id))}
           />
         )}

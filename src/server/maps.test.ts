@@ -179,6 +179,24 @@ describe('areas', () => {
     expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...pin }]);
   });
 
+  it('links an area to another map, and keeps the link if that map is deleted', async () => {
+    const map = await addTown();
+    const region = await addTown();
+    const linked = { ...northreach, opens: region.id };
+    await save(map.id, 'area-1', linked);
+    await app.inject({ method: 'DELETE', url: mapUrl(region.id) });
+    expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...linked }]);
+
+    await save(map.id, 'area-1', northreach);
+    expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...northreach }]);
+  });
+
+  it('refuses a link that is not a map id', async () => {
+    const map = await addTown();
+    const response = await save(map.id, 'area-1', { ...northreach, opens: '../secrets' });
+    expect(response.statusCode).toBe(400);
+  });
+
   it('keeps every change when several arrive at once', async () => {
     const map = await addTown();
     const ids = ['area-1', 'area-2', 'area-3', 'area-4'];

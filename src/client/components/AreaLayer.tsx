@@ -1,4 +1,4 @@
-/** Draws a map's saved areas on top of it. Hovering shows the name and clicking selects. */
+/** Draws a map's saved areas on top of it. Hovering shows the name; clicks are passed on. */
 import Leaflet from 'leaflet';
 import { useEffect, useEffectEvent } from 'react';
 import type { Area, MapFile } from '../../shared/map';

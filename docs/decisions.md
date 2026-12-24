@@ -93,3 +93,10 @@ can be read, which could one day suggest clickable areas.
 Deleting moves the picture and map file to `deleted-maps/` in the campaign folder. A DM
 may have hours of work in a map and no backup, so one wrong click must not lose it. The
 cost is disk space; the folder can be emptied by hand at any time.
+
+## 14. The way back up is the way you came (2026-12-24)
+
+A map does not store which map is above it. The page address lists the maps the DM came
+through, and the links back up are made from that. One map can then be opened from several
+places, a refresh keeps the trail, and there is no second copy of each link to keep in
+step. The cost: a map opened straight from the list shows no maps above it.

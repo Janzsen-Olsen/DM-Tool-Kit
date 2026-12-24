@@ -1,19 +1,29 @@
-/** The screen for one open map: a slim bar with the way back, and the map below it. */
-import { useMap } from '../api';
-import { HOME_ADDRESS } from '../navigation';
+/** The screen for one open map: a slim bar with the way back up, and the map below it. */
+import { useMap, useMaps } from '../api';
+import { goToMap } from '../navigation';
+import { MapTrail } from './MapTrail';
 import { MapWorkspace } from './MapWorkspace';
 import { StatusPanel } from './StatusPanel';
 
-export function MapScreen({ mapId }: { mapId: string }) {
+interface MapScreenProps {
+  mapId: string;
+  /** The ids of the maps the DM came through to get here, highest first. */
+  above: string[];
+}
+
+export function MapScreen({ mapId, above }: MapScreenProps) {
   const map = useMap(mapId);
+  const { list } = useMaps();
+  const allMaps = list.status === 'loaded' ? list.data.maps : undefined;
 
   return (
     <div className="map-screen">
       <header className="map-screen__bar">
-        <a className="map-screen__back" href={HOME_ADDRESS}>
-          ← All maps
-        </a>
-        {map.status === 'loaded' && <h1 className="map-screen__title">{map.data.title}</h1>}
+        <MapTrail
+          above={above}
+          allMaps={allMaps}
+          title={map.status === 'loaded' ? map.data.title : undefined}
+        />
       </header>
       {map.status === 'loading' && <StatusPanel title="Opening map…" />}
       {map.status === 'failed' && (
@@ -24,7 +34,13 @@ export function MapScreen({ mapId }: { mapId: string }) {
           details={map.error.problems}
         />
       )}
-      {map.status === 'loaded' && <MapWorkspace initialMap={map.data} />}
+      {map.status === 'loaded' && (
+        <MapWorkspace
+          initialMap={map.data}
+          allMaps={allMaps}
+          onOpenMap={(id) => goToMap(id, [...above, mapId])}
+        />
+      )}
     </div>
   );
 }

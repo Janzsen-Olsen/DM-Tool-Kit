@@ -18,7 +18,7 @@ begins.
 | 0    | Foundation: app skeleton, automatic checks, docs, sample campaign | Done    |
 | 1    | Show one map: import an image, pan and zoom                       | Done    |
 | 2    | Clickable areas: draw pins and outlines, name them, save them     | Done    |
-| 3    | Layers: an area opens another map; breadcrumbs lead back up       | Planned |
+| 3    | Layers: an area opens another map; breadcrumbs lead back up       | Done    |
 | 4    | Show mode: fullscreen on the TV or projector, controls hidden     | Planned |
 
 ## Running it
