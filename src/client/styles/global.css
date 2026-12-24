@@ -394,9 +394,51 @@ p {
   text-decoration: none;
 }
 
-.map-list__actions {
-  display: flex;
+.row-menu {
+  position: relative;
   padding-right: var(--space-4);
+}
+
+.row-menu__dots {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+}
+
+.row-menu__dots svg {
+  fill: currentcolor;
+}
+
+.row-menu__list {
+  position: absolute;
+  top: 100%;
+  right: var(--space-4);
+  z-index: 5; /* Above the rows below it, and under the bar at the top of the page. */
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.row-menu__action {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.row-menu__action:hover,
+.row-menu__action:focus-visible {
+  background: var(--color-border);
 }
 
 .map-list__row--new {
@@ -552,12 +594,8 @@ p {
   color: var(--color-text-muted);
 }
 
-/* In a narrow window the buttons go below the map's name instead of squashing it. */
+/* In a narrow window a form's buttons go below it instead of squashing it. */
 @media (max-width: 640px) {
-  .map-list__link {
-    flex-basis: 100%;
-  }
-
   .map-list__form {
     flex-wrap: wrap;
   }
@@ -565,10 +603,6 @@ p {
   .map-list__form .text-input,
   .map-list__question {
     flex-basis: 60%;
-  }
-
-  .map-list__actions {
-    padding: 0 var(--space-4) var(--space-2);
   }
 }
 
