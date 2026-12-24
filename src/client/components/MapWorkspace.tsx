@@ -3,6 +3,7 @@
  * (looking, adding an area, naming it or editing) and saves the result.
  */
 import { useState } from 'react';
+import type { MapListResponse } from '../../shared/api';
 import type { Area, MapFile, MapPoint } from '../../shared/map';
 import { deleteArea, saveArea } from '../api';
 import { newAreaId } from '../outline';
@@ -15,12 +16,12 @@ import { SelectedAreaCard } from './SelectedAreaCard';
 
 interface MapWorkspaceProps {
   initialMap: MapFile;
-  /** Every map in the campaign, or undefined while the list is loading. */
-  allMaps: MapFile[] | undefined;
+  /** Every map and folder in the campaign, or undefined while the list is loading. */
+  library: MapListResponse | undefined;
   onOpenMap: (mapId: string) => void;
 }
 
-export function MapWorkspace({ initialMap, allMaps, onOpenMap }: MapWorkspaceProps) {
+export function MapWorkspace({ initialMap, library, onOpenMap }: MapWorkspaceProps) {
   const [map, setMap] = useState(initialMap);
   const [selectedAreaId, setSelectedAreaId] = useState<string>();
   const [areasShown, setAreasShown] = useState(false);
@@ -37,7 +38,7 @@ export function MapWorkspace({ initialMap, allMaps, onOpenMap }: MapWorkspacePro
   function handleAreaClick(areaId: string) {
     const opens = map.areas.find((area) => area.id === areaId)?.opens;
     // If the linked map was deleted, the card says so. Until the list loads, assume not.
-    const canOpen = !allMaps || allMaps.some((each) => each.id === opens);
+    const canOpen = !library || library.maps.some((each) => each.id === opens);
     if (opens && canOpen && !isEditing) onOpenMap(opens);
     else setSelectedAreaId(areaId);
   }
@@ -129,7 +130,7 @@ export function MapWorkspace({ initialMap, allMaps, onOpenMap }: MapWorkspacePro
             key={selectedArea.id}
             area={selectedArea}
             mapId={map.id}
-            allMaps={allMaps}
+            library={library}
             onOpenMap={onOpenMap}
             onRename={async (name) => setMap(await saveArea(map.id, { ...selectedArea, name }))}
             onPictureChange={async (image) => {

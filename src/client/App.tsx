@@ -7,11 +7,12 @@ import { AppHeader } from './components/AppHeader';
 import { CampaignOverview } from './components/CampaignOverview';
 import { MapScreen } from './components/MapScreen';
 import { StatusPanel } from './components/StatusPanel';
-import { useMapTrail } from './navigation';
+import { useMapTrail, useOpenFolder } from './navigation';
 
 export function App() {
   const campaign = useCampaign();
   const trail = useMapTrail();
+  const openFolderId = useOpenFolder();
   const openMapId = trail.at(-1);
 
   if (openMapId) {
@@ -31,7 +32,9 @@ export function App() {
             details={campaign.error.problems}
           />
         )}
-        {campaign.status === 'loaded' && <CampaignOverview campaign={campaign.data} />}
+        {campaign.status === 'loaded' && (
+          <CampaignOverview campaign={campaign.data} openFolderId={openFolderId} />
+        )}
       </main>
       <footer className="app__footer">Runs on this computer · No internet needed</footer>
     </div>

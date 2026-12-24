@@ -151,8 +151,9 @@ p {
 .panel__header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* The buttons go below a long folder path instead of squashing it. */
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-2) var(--space-6);
   padding: var(--space-4) var(--space-6);
   border-bottom: 1px solid var(--color-border);
 }
@@ -160,6 +161,13 @@ p {
 .panel__title {
   font-size: 15px;
   font-weight: 600;
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
 }
 
 /* ---------- Campaign overview ---------- */
@@ -391,6 +399,35 @@ p {
   padding-right: var(--space-4);
 }
 
+.map-list__row--new {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.map-list__move {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.map-list__move-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 200px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.map-list__move-label .text-input {
+  width: 100%;
+  font-size: 15px;
+}
+
 .map-list__question {
   display: flex;
   flex: 1;
@@ -419,6 +456,16 @@ p {
   overflow: hidden;
   border-radius: 6px;
   background: var(--color-bg);
+}
+
+.map-thumbnail--folder {
+  display: grid;
+  place-items: center;
+  background: var(--color-accent-soft);
+}
+
+.map-thumbnail--folder svg {
+  fill: var(--color-accent);
 }
 
 .map-thumbnail img {
@@ -479,6 +526,12 @@ p {
   align-items: baseline;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/* On the home screen there is room for a long path, so nothing is cut off. */
+.map-trail--wrapping {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
 }
 
 .map-trail > * + *::before {
@@ -768,8 +821,23 @@ p {
   border-color: var(--color-accent);
 }
 
-.map-choices__choice span:last-child {
+.map-choices__text {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+
+.map-choices__detail,
+.map-choices__place {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.map-choices__place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
 }
 
 /* The pictures a pin can have. A long list scrolls instead of covering the map. */

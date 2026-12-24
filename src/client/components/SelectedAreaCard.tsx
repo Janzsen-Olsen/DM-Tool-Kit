@@ -1,7 +1,7 @@
 /** Shown when an area or pin is selected: its name, the map it opens, and ways to change it. */
 import { useState } from 'react';
-import type { ApiError } from '../../shared/api';
-import type { Area, MapFile } from '../../shared/map';
+import type { ApiError, MapListResponse } from '../../shared/api';
+import type { Area } from '../../shared/map';
 import { AreaLink } from './AreaLink';
 import { AreaNameForm } from './AreaNameForm';
 import { MapPicker } from './MapPicker';
@@ -11,8 +11,8 @@ interface SelectedAreaCardProps {
   area: Area;
   /** The id of the map this area is on. */
   mapId: string;
-  /** Every map in the campaign, or undefined while the list is loading. */
-  allMaps: MapFile[] | undefined;
+  /** Every map and folder in the campaign, or undefined while the list is loading. */
+  library: MapListResponse | undefined;
   onOpenMap: (mapId: string) => void;
   onRename: (name: string) => Promise<void>;
   /** Only used for pins. */
@@ -25,7 +25,7 @@ interface SelectedAreaCardProps {
 export function SelectedAreaCard({
   area,
   mapId,
-  allMaps,
+  library,
   onOpenMap,
   onRename,
   onPictureChange,
@@ -66,7 +66,7 @@ export function SelectedAreaCard({
           <h2 className="tool-card__name">{area.name}</h2>
           <AreaLink
             opens={area.opens}
-            allMaps={allMaps}
+            allMaps={library?.maps}
             onOpenMap={onOpenMap}
             onChange={() => setMode('choosing-map')}
           />
@@ -118,7 +118,8 @@ export function SelectedAreaCard({
 
       {mode === 'choosing-map' && (
         <MapPicker
-          maps={allMaps?.filter((map) => map.id !== mapId)}
+          library={library}
+          mapId={mapId}
           current={area.opens}
           onChoose={handleLinkChange}
           onCancel={() => setMode('viewing')}

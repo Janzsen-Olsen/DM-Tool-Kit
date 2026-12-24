@@ -49,7 +49,7 @@ describe('adding a map', () => {
     expect(map.id).toMatch(/^the-coast-[0-9a-f]{6}$/);
 
     const list = await app.inject({ url: API_ROUTES.maps });
-    expect(list.json()).toEqual({ maps: [map], problems: [] });
+    expect(list.json()).toMatchObject({ maps: [map], problems: [] });
 
     // At full size, 1000 x 600 needs 4 columns and 3 rows of tiles, counted from 0.
     const zoom = fullSizeZoom(map);
@@ -123,7 +123,7 @@ describe('deleting a map', () => {
     expect(deleted.statusCode).toBe(204);
 
     const list = await app.inject({ url: API_ROUTES.maps });
-    expect(list.json()).toEqual({ maps: [other], problems: [] });
+    expect(list.json()).toMatchObject({ maps: [other], problems: [] });
     expect(existsSync(path.join(campaignDir, 'tiles', map.id))).toBe(false);
 
     for (const fileName of [`${map.id}.json`, map.image]) {
@@ -275,7 +275,7 @@ describe('pin pictures', () => {
 describe('listing maps', () => {
   it('is empty for a campaign with no maps folder', async () => {
     const response = await app.inject({ url: API_ROUTES.maps });
-    expect(response.json()).toEqual({ maps: [], problems: [] });
+    expect(response.json()).toMatchObject({ maps: [], problems: [] });
   });
 
   it('reports a broken map file and still lists the others', async () => {

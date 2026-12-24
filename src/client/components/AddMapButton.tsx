@@ -5,7 +5,12 @@ import { addMap } from '../api';
 import { goToMap } from '../navigation';
 import { OFFERED_FILES, titleFromFileName, whyNotAPicture } from '../picked-file';
 
-export function AddMapButton() {
+interface AddMapButtonProps {
+  /** The id of the folder the new map goes in. `null` is the top level. */
+  folderId: string | null;
+}
+
+export function AddMapButton({ folderId }: AddMapButtonProps) {
   const filePicker = useRef<HTMLInputElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -24,7 +29,7 @@ export function AddMapButton() {
 
     setIsAdding(true);
     try {
-      const map = await addMap(titleFromFileName(picture.name), picture);
+      const map = await addMap(titleFromFileName(picture.name), picture, folderId);
       goToMap(map.id);
     } catch (error) {
       setErrorMessage((error as ApiError).message);

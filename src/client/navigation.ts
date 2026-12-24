@@ -2,12 +2,29 @@
  * Which screen is open, kept in the page address. The address holds the whole trail of
  * maps from the top down, as in `#/maps/<world>/<region>/<city>`, and the last one is
  * open. That makes the browser's back button work, and a refresh keeps the way back up.
+ * The home screen's address holds the folder it shows, as in `#/folders/<id>`.
  */
 import { useSyncExternalStore } from 'react';
 
 const MAP_ADDRESS = '#/maps/';
+const FOLDER_ADDRESS = '#/folders/';
+const HOME_ADDRESS = '#/';
 
-export const HOME_ADDRESS = '#/';
+/** The address of a folder on the home screen. `null` is the top level. */
+export function folderAddress(id: string | null): string {
+  return id ? FOLDER_ADDRESS + id : HOME_ADDRESS;
+}
+
+/** The id of the folder an address shows. `null` is the top level. */
+export function folderFromAddress(address: string): string | null {
+  if (!address.startsWith(FOLDER_ADDRESS)) return null;
+  return address.slice(FOLDER_ADDRESS.length) || null;
+}
+
+/** The id of the folder the home screen shows. `null` is the top level. */
+export function useOpenFolder(): string | null {
+  return folderFromAddress(useSyncExternalStore(watchAddress, () => window.location.hash));
+}
 
 /** The address of a map, reached through the maps in `above` (highest first), if any. */
 export function mapAddress(id: string, above: string[] = []): string {

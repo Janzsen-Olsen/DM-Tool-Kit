@@ -11,11 +11,17 @@ import type { Readable } from 'node:stream';
 import {
   API_ROUTES,
   areaUrl,
+  folderUrl,
+  mapPlaceUrl,
   mapUrl,
   MAX_PIN_IMAGE_BYTES,
+  type AddFolderRequest,
   type ApiError,
   type CampaignResponse,
+  type ChangeFolderRequest,
+  type MapListResponse,
   type MapResponse,
+  type MoveMapRequest,
   type PinImageListResponse,
   type PinImageResponse,
   type RenameMapRequest,
@@ -23,10 +29,12 @@ import {
 } from '../shared/api';
 import { areaSchema, MAX_TITLE_LENGTH } from '../shared/map';
 import { loadCampaign } from './campaign-folder';
+import { addFolder, changeFolder, deleteFolder, listFolders, placeMap } from './folders-file';
 import {
   addMap,
   deleteArea,
   deleteMap,
+  hasMap,
   listMaps,
   openMap,
   renameMap,
@@ -41,7 +49,12 @@ const MAX_UPLOAD_BYTES = 1024 ** 3;
 /** A title must have at least one character that is not a space. */
 const TITLE_RULE = { type: 'string', pattern: '\\S', maxLength: MAX_TITLE_LENGTH };
 
+/** A folder id, or null for the top level. */
+const PLACE_RULE = { type: 'string', nullable: true };
+
 const MAP_NOT_FOUND: ApiError = { message: 'That map is not in this campaign.' };
+
+const FOLDER_NOT_FOUND: ApiError = { message: 'That folder is not in this campaign.' };
 
 const NOT_A_PICTURE: ApiError = {
   message: 'That file could not be opened as a picture. Use a PNG, JPG or WebP image.',
@@ -72,7 +85,17 @@ export function buildApp(options: AppOptions): FastifyInstance {
     return body;
   });
 
-  app.get(API_ROUTES.maps, () => listMaps(options.campaignDir));
+  app.get(API_ROUTES.maps, async () => {
+    const { maps, problems } = await listMaps(options.campaignDir);
+    const { folders, places, problems: folderProblems } = await listFolders(options.campaignDir);
+    const body: MapListResponse = {
+      maps,
+      folders,
+      places,
+      problems: [...problems, ...folderProblems],
+    };
+    return body;
+  });
 
   app.get<{ Params: { id: string } }>(mapUrl(':id'), async (request, reply) => {
     const map = await openMap(options.campaignDir, request.params.id);
@@ -99,6 +122,71 @@ export function buildApp(options: AppOptions): FastifyInstance {
   app.delete<{ Params: { id: string } }>(mapUrl(':id'), async (request, reply) => {
     const wasDeleted = await deleteMap(options.campaignDir, request.params.id);
     if (!wasDeleted) return reply.code(404).send(MAP_NOT_FOUND);
+    return reply.code(204).send();
+  });
+
+  app.put<{ Params: { id: string }; Body: MoveMapRequest }>(
+    mapPlaceUrl(':id'),
+    {
+      schema: {
+        body: { type: 'object', required: ['folder'], properties: { folder: PLACE_RULE } },
+      },
+    },
+    async (request, reply) => {
+      const { id } = request.params;
+      if (!hasMap(options.campaignDir, id)) return reply.code(404).send(MAP_NOT_FOUND);
+      const wasMoved = await placeMap(options.campaignDir, id, request.body.folder);
+      if (!wasMoved) return reply.code(404).send(FOLDER_NOT_FOUND);
+      return reply.code(204).send();
+    },
+  );
+
+  app.post<{ Body: AddFolderRequest }>(
+    API_ROUTES.folders,
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['name', 'parent'],
+          properties: { name: TITLE_RULE, parent: PLACE_RULE },
+        },
+      },
+    },
+    async (request, reply) => {
+      const { name, parent } = request.body;
+      const folder = await addFolder(options.campaignDir, name, parent);
+      if (!folder) return reply.code(404).send(FOLDER_NOT_FOUND);
+      return reply.code(201).send(folder);
+    },
+  );
+
+  app.patch<{ Params: { id: string }; Body: ChangeFolderRequest }>(
+    folderUrl(':id'),
+    {
+      schema: {
+        body: {
+          type: 'object',
+          properties: { name: TITLE_RULE, parent: PLACE_RULE },
+          additionalProperties: false,
+        },
+      },
+    },
+    async (request, reply) => {
+      const wasChanged = await changeFolder(options.campaignDir, request.params.id, request.body);
+      if (!wasChanged) {
+        const error: ApiError = {
+          message:
+            'That folder could not be changed. It may have been deleted, or would end up inside itself.',
+        };
+        return reply.code(400).send(error);
+      }
+      return reply.code(204).send();
+    },
+  );
+
+  app.delete<{ Params: { id: string } }>(folderUrl(':id'), async (request, reply) => {
+    const wasDeleted = await deleteFolder(options.campaignDir, request.params.id);
+    if (!wasDeleted) return reply.code(404).send(FOLDER_NOT_FOUND);
     return reply.code(204).send();
   });
 
@@ -136,7 +224,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
     done(null, payload);
   });
 
-  app.post<{ Querystring: { title: string }; Body: Readable }>(
+  app.post<{ Querystring: { title: string; folder?: string }; Body: Readable }>(
     API_ROUTES.maps,
     {
       bodyLimit: MAX_UPLOAD_BYTES,
@@ -144,13 +232,16 @@ export function buildApp(options: AppOptions): FastifyInstance {
         querystring: {
           type: 'object',
           required: ['title'],
-          properties: { title: TITLE_RULE },
+          properties: { title: TITLE_RULE, folder: { type: 'string' } },
         },
       },
     },
     async (request, reply) => {
-      const map = await addMap(options.campaignDir, request.query.title, request.body);
+      const { title, folder } = request.query;
+      const map = await addMap(options.campaignDir, title, request.body);
       if (!map) return reply.code(400).send(NOT_A_PICTURE);
+      // If the folder was deleted during the upload, the map stays at the top level.
+      if (folder) await placeMap(options.campaignDir, map.id, folder);
       const body: MapResponse = map;
       return reply.code(201).send(body);
     },

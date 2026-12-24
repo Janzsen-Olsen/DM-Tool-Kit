@@ -5,6 +5,7 @@
  * both sides agree. If a route changes, change it here first.
  */
 import type { Campaign } from './campaign';
+import type { Folder } from './folders';
 import type { Area, MapFile } from './map';
 
 export const API_ROUTES = {
@@ -12,9 +13,12 @@ export const API_ROUTES = {
   campaign: '/api/campaign',
   /**
    * GET lists the campaign's maps. POST adds one: the picture is the request body and
-   * its name is in the address, as in `/api/maps?title=World`.
+   * its name is in the address, as in `/api/maps?title=World`. To put it in a folder, add
+   * that too, as in `&folder=<folder id>`.
    */
   maps: '/api/maps',
+  /** POST adds an empty folder (see `AddFolderRequest`). Maps are listed with their folders. */
+  folders: '/api/folders',
   /** Tile pictures live under here. Build a full address with `tileUrl`. */
   tiles: '/api/tiles',
   /**
@@ -33,6 +37,19 @@ export type CampaignResponse = Campaign;
  */
 export function mapUrl(id: string): string {
   return `${API_ROUTES.maps}/${id}`;
+}
+
+/** The address of a map's place. PUT moves the map to another folder (see `MoveMapRequest`). */
+export function mapPlaceUrl(id: string): string {
+  return `${mapUrl(id)}/folder`;
+}
+
+/**
+ * The address of one folder. PATCH renames or moves it (see `ChangeFolderRequest`). DELETE
+ * removes it and moves what was in it up a level.
+ */
+export function folderUrl(id: string): string {
+  return `${API_ROUTES.folders}/${id}`;
 }
 
 /**
@@ -61,10 +78,13 @@ export function pinImageUrl(image: string): string {
 /** The largest picture file a pin will take: 50 MB. It is shrunk when saved. */
 export const MAX_PIN_IMAGE_BYTES = 50 * 1024 ** 2;
 
-/** The answer when listing maps. */
+/** The answer when listing maps: all of them, and the folders they are sorted into. */
 export interface MapListResponse {
   maps: MapFile[];
-  /** One sentence for each map file that could not be read. */
+  folders: Folder[];
+  /** Which folder each map is in: map id, then folder id. Read it with `folderOfMap`. */
+  places: Record<string, string>;
+  /** One sentence for each file that could not be read. */
   problems: string[];
 }
 
@@ -72,6 +92,21 @@ export interface MapListResponse {
 export interface RenameMapRequest {
   title: string;
 }
+
+/** What the app sends to move a map. `null` is the top level, outside every folder. */
+export interface MoveMapRequest {
+  folder: string | null;
+}
+
+/** What the app sends to add a folder. The answer is the new `Folder`. */
+export interface AddFolderRequest {
+  name: string;
+  /** The folder to put it in. */
+  parent: string | null;
+}
+
+/** What the app sends to rename a folder or move it. Anything left out stays as it is. */
+export type ChangeFolderRequest = Partial<AddFolderRequest>;
 
 /** What the app sends to save an area. Its id is already in the address. */
 export type SaveAreaRequest = WithoutId<Area>;

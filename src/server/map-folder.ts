@@ -8,11 +8,10 @@
  */
 import { randomBytes } from 'node:crypto';
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import type { MapListResponse } from '../shared/api';
 import {
   CURRENT_MAP_FORMAT_VERSION,
   isMapId,
@@ -20,6 +19,7 @@ import {
   type Area,
   type MapFile,
 } from '../shared/map';
+import { createQueue, saveJsonFile } from './json-file';
 import { inspectPicture, makeTiles } from './tile-maker';
 
 const mapsDir = (campaignDir: string) => path.join(campaignDir, 'maps');
@@ -27,7 +27,9 @@ export const tilesDir = (campaignDir: string) => path.join(campaignDir, 'tiles')
 const deletedMapsDir = (campaignDir: string) => path.join(campaignDir, 'deleted-maps');
 
 /** Lists every map by title. A broken map file is reported without hiding the others. */
-export async function listMaps(campaignDir: string): Promise<MapListResponse> {
+export async function listMaps(
+  campaignDir: string,
+): Promise<{ maps: MapFile[]; problems: string[] }> {
   if (!existsSync(mapsDir(campaignDir))) return { maps: [], problems: [] };
 
   const maps: MapFile[] = [];
@@ -42,6 +44,11 @@ export async function listMaps(campaignDir: string): Promise<MapListResponse> {
   }
   maps.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
   return { maps, problems };
+}
+
+/** Whether the campaign has a map with this id. */
+export function hasMap(campaignDir: string, id: string): boolean {
+  return isMapId(id) && existsSync(path.join(mapsDir(campaignDir), `${id}.json`));
 }
 
 /** Gets one map ready to view, or returns undefined if there is no map with that id. */
@@ -144,44 +151,32 @@ export async function deleteMap(campaignDir: string, id: string): Promise<boolea
   return true;
 }
 
-/** Settles when the most recent change to a map file has finished. */
-let latestChange: Promise<unknown> = Promise.resolve();
+/** Changes to map files wait their turn here. */
+const inTurn = createQueue();
 
-/**
- * Reads a map file, changes it and saves it. Changes wait their turn, so two made at
- * nearly the same moment are both kept. Returns undefined if there is no such map.
- */
+/** Reads a map file, changes it and saves it. Returns undefined if there is no such map. */
 function changeMap(
   campaignDir: string,
   id: string,
   change: (map: MapFile) => MapFile,
 ): Promise<MapFile | undefined> {
-  const work = latestChange.then(async () => {
+  return inTurn(async () => {
     const map = await findMap(campaignDir, id);
     if (!map) return undefined;
     const changed = mapSchema.parse(change(map));
     await saveMapFile(campaignDir, changed);
     return changed;
   });
-  latestChange = work.catch(() => undefined); // One failed save must not block the next.
-  return work;
 }
 
 /** Reads a map file, or returns undefined if there is no map with that id. */
 async function findMap(campaignDir: string, id: string): Promise<MapFile | undefined> {
-  if (!isMapId(id) || !existsSync(path.join(mapsDir(campaignDir), `${id}.json`))) return undefined;
+  if (!hasMap(campaignDir, id)) return undefined;
   return readMapFile(campaignDir, id);
 }
 
-/**
- * Writes to a side file and swaps it in, so closing the app halfway through a save
- * cannot damage a map file that was fine before.
- */
-async function saveMapFile(campaignDir: string, map: MapFile): Promise<void> {
-  const mapFilePath = path.join(mapsDir(campaignDir), `${map.id}.json`);
-  const unfinishedPath = `${mapFilePath}.unfinished`;
-  await writeFile(unfinishedPath, `${JSON.stringify(map, null, 2)}\n`);
-  await rename(unfinishedPath, mapFilePath);
+function saveMapFile(campaignDir: string, map: MapFile): Promise<void> {
+  return saveJsonFile(path.join(mapsDir(campaignDir), `${map.id}.json`), map);
 }
 
 async function readMapFile(campaignDir: string, id: string): Promise<MapFile> {
