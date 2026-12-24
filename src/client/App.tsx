@@ -1,19 +1,22 @@
 /**
  * The whole browser app: the campaign's home screen, or one map when one is open.
- * Later steps add the area editor and show mode.
+ * A later step adds show mode.
  */
 import { useCampaign } from './api';
 import { AppHeader } from './components/AppHeader';
 import { CampaignOverview } from './components/CampaignOverview';
 import { MapScreen } from './components/MapScreen';
 import { StatusPanel } from './components/StatusPanel';
-import { useOpenMapId } from './navigation';
+import { useMapTrail } from './navigation';
 
 export function App() {
   const campaign = useCampaign();
-  const openMapId = useOpenMapId();
+  const trail = useMapTrail();
+  const openMapId = trail.at(-1);
 
-  if (openMapId) return <MapScreen key={openMapId} mapId={openMapId} />;
+  if (openMapId) {
+    return <MapScreen key={openMapId} mapId={openMapId} above={trail.slice(0, -1)} />;
+  }
 
   return (
     <div className="app">

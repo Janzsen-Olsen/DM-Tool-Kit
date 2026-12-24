@@ -45,6 +45,11 @@ const areaBasics = {
   id: z.string().regex(ID_PATTERN, 'The area id may only use a-z, 0-9 and single dashes.'),
   /** The name the DM sees. */
   name: z.string().trim().min(1, 'The area needs a name.').max(MAX_TITLE_LENGTH),
+  /**
+   * The id of the map that clicking the area opens, if any. That map may since have been
+   * deleted. The link is kept, so it works again if the map is brought back.
+   */
+  opens: z.string().regex(ID_PATTERN, 'That is not a map id.').optional(),
 };
 
 /** A named part of a map that the DM can click, marked in one of two ways. */

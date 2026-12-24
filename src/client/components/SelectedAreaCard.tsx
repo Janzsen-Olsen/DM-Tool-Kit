@@ -1,33 +1,51 @@
-/** Shown when an area or pin is clicked: its name, and buttons to change or delete it. */
+/** Shown when an area or pin is selected: its name, the map it opens, and ways to change it. */
 import { useState } from 'react';
 import type { ApiError } from '../../shared/api';
-import type { Area } from '../../shared/map';
+import type { Area, MapFile } from '../../shared/map';
+import { AreaLink } from './AreaLink';
 import { AreaNameForm } from './AreaNameForm';
+import { MapPicker } from './MapPicker';
 import { PinPicturePicker } from './PinPicturePicker';
 
 interface SelectedAreaCardProps {
   area: Area;
+  /** The id of the map this area is on. */
+  mapId: string;
+  /** Every map in the campaign, or undefined while the list is loading. */
+  allMaps: MapFile[] | undefined;
+  onOpenMap: (mapId: string) => void;
   onRename: (name: string) => Promise<void>;
   /** Only used for pins. */
   onPictureChange: (image: string | undefined) => Promise<void>;
+  /** Saves which map the area opens. Undefined means none. */
+  onLinkChange: (opens: string | undefined) => Promise<void>;
   onDelete: () => Promise<void>;
 }
 
 export function SelectedAreaCard({
   area,
+  mapId,
+  allMaps,
+  onOpenMap,
   onRename,
   onPictureChange,
+  onLinkChange,
   onDelete,
 }: SelectedAreaCardProps) {
   const isPin = area.shape === 'pin';
-  const [mode, setMode] = useState<'viewing' | 'renaming' | 'choosing-picture' | 'deleting'>(
-    'viewing',
-  );
+  const [mode, setMode] = useState<
+    'viewing' | 'renaming' | 'choosing-picture' | 'choosing-map' | 'deleting'
+  >('viewing');
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
 
   async function handleRename(name: string) {
     await onRename(name);
+    setMode('viewing');
+  }
+
+  async function handleLinkChange(opens: string | undefined) {
+    await onLinkChange(opens);
     setMode('viewing');
   }
 
@@ -46,6 +64,12 @@ export function SelectedAreaCard({
       {mode === 'viewing' && (
         <>
           <h2 className="tool-card__name">{area.name}</h2>
+          <AreaLink
+            opens={area.opens}
+            allMaps={allMaps}
+            onOpenMap={onOpenMap}
+            onChange={() => setMode('choosing-map')}
+          />
           <div className="tool-card__buttons">
             <button
               type="button"
@@ -89,6 +113,15 @@ export function SelectedAreaCard({
           current={area.image}
           onChoose={onPictureChange}
           onDone={() => setMode('viewing')}
+        />
+      )}
+
+      {mode === 'choosing-map' && (
+        <MapPicker
+          maps={allMaps?.filter((map) => map.id !== mapId)}
+          current={area.opens}
+          onChoose={handleLinkChange}
+          onCancel={() => setMode('viewing')}
         />
       )}
 

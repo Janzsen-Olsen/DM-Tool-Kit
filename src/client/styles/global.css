@@ -474,18 +474,38 @@ p {
   border-bottom: 1px solid var(--color-border);
 }
 
-.map-screen__back {
+.map-trail {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.map-trail > * + *::before {
+  content: '›';
+  display: inline-block; /* Keeps the link's underline off the arrow. */
+  margin-right: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.map-trail__link {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
   color: var(--color-accent);
   text-decoration: none;
 }
 
-.map-screen__back:hover {
+.map-trail__link:first-child {
+  flex-shrink: 0;
+}
+
+.map-trail__link:hover {
   text-decoration: underline;
 }
 
-.map-screen__title {
+.map-trail__title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -649,8 +669,12 @@ p {
   gap: var(--space-3);
 }
 
+/* In a narrow window the buttons wrap, and stay clear of the zoom buttons on the left. */
 .map-workspace__buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100vw - 96px);
   gap: var(--space-2);
 }
 
@@ -697,6 +721,55 @@ p {
 .tool-card__buttons {
   display: flex;
   gap: var(--space-2);
+}
+
+.area-link {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.area-link__open {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The maps an area can open. A long list scrolls instead of covering the map. */
+.map-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.map-choices__choice {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.map-choices__choice:hover {
+  background: var(--color-surface-raised);
+}
+
+.map-choices__choice[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.map-choices__choice span:last-child {
+  min-width: 0;
 }
 
 /* The pictures a pin can have. A long list scrolls instead of covering the map. */
