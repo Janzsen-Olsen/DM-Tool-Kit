@@ -7,6 +7,7 @@ import type { MapListResponse } from '../../shared/api';
 import type { Area, MapFile, MapPoint } from '../../shared/map';
 import { deleteArea, saveArea } from '../api';
 import { newAreaId } from '../outline';
+import { canShow, startShowing } from '../show-mode';
 import { AreaNameForm } from './AreaNameForm';
 import type { AreaDraft } from './DraftLayer';
 import { DrawingCard } from './DrawingCard';
@@ -18,10 +19,12 @@ interface MapWorkspaceProps {
   initialMap: MapFile;
   /** Every map and folder in the campaign, or undefined while the list is loading. */
   library: MapListResponse | undefined;
+  /** True in show mode, when clicking an area must not bring up its card. */
+  isShowing: boolean;
   onOpenMap: (mapId: string) => void;
 }
 
-export function MapWorkspace({ initialMap, library, onOpenMap }: MapWorkspaceProps) {
+export function MapWorkspace({ initialMap, library, isShowing, onOpenMap }: MapWorkspaceProps) {
   const [map, setMap] = useState(initialMap);
   const [selectedAreaId, setSelectedAreaId] = useState<string>();
   const [areasShown, setAreasShown] = useState(false);
@@ -40,7 +43,15 @@ export function MapWorkspace({ initialMap, library, onOpenMap }: MapWorkspacePro
     // If the linked map was deleted, the card says so. Until the list loads, assume not.
     const canOpen = !library || library.maps.some((each) => each.id === opens);
     if (opens && canOpen && !isEditing) onOpenMap(opens);
-    else setSelectedAreaId(areaId);
+    else if (!isShowing) setSelectedAreaId(areaId);
+  }
+
+  /** Players should see the map untouched, so everything of the DM's is put away first. */
+  function handleShow() {
+    setSelectedAreaId(undefined);
+    setAreasShown(false);
+    setIsEditing(false);
+    startShowing();
   }
 
   function toggleEditing() {
@@ -99,6 +110,11 @@ export function MapWorkspace({ initialMap, library, onOpenMap }: MapWorkspacePro
               <button type="button" className="button" onClick={() => startAdding('pin')}>
                 Drop pin
               </button>
+              {canShow && (
+                <button type="button" className="button" onClick={handleShow}>
+                  Show fullscreen
+                </button>
+              )}
             </>
           )}
         </div>

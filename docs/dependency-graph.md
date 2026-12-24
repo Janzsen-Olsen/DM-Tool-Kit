@@ -44,10 +44,12 @@ subgraph src["src"]
       src_client_components_MapPicker_tsx["MapPicker.tsx"]
       src_client_components_MapChoices_tsx["MapChoices.tsx"]
       src_client_components_StatusPanel_tsx["StatusPanel.tsx"]
+      src_client_components_ShowHint_tsx["ShowHint.tsx"]
     end
     src_client_folder_view_ts["folder-view.ts"]
     src_client_navigation_ts["navigation.ts"]
     src_client_picked_file_ts["picked-file.ts"]
+    src_client_show_mode_ts["show-mode.ts"]
     src_client_outline_ts["outline.ts"]
     src_client_map_position_ts["map-position.ts"]
     src_client_pin_icon_ts["pin-icon.ts"]
@@ -60,6 +62,7 @@ subgraph src["src"]
       src_client_styles_open_map_css["open-map.css"]
       src_client_styles_pickers_css["pickers.css"]
       src_client_styles_shared_css["shared.css"]
+      src_client_styles_show_mode_css["show-mode.css"]
       src_client_styles_tool_cards_css["tool-cards.css"]
     end
   end
@@ -84,8 +87,10 @@ src_client_App_tsx-->src_client_api_ts
 src_client_App_tsx-->src_client_components_AppHeader_tsx
 src_client_App_tsx-->src_client_components_CampaignOverview_tsx
 src_client_App_tsx-->src_client_components_MapScreen_tsx
+src_client_App_tsx-->src_client_components_ShowHint_tsx
 src_client_App_tsx-->src_client_components_StatusPanel_tsx
 src_client_App_tsx-->src_client_navigation_ts
+src_client_App_tsx-->src_client_show_mode_ts
 src_client_api_ts-->src_shared_api_ts
 src_client_api_ts-->src_shared_folders_ts
 src_client_api_ts-->src_shared_map_ts
@@ -156,6 +161,7 @@ src_client_components_NewFolderForm_tsx-->src_client_api_ts
 src_client_components_NewFolderForm_tsx-->src_client_components_FolderIcon_tsx
 src_client_components_MapScreen_tsx-->src_client_api_ts
 src_client_components_MapScreen_tsx-->src_client_navigation_ts
+src_client_components_MapScreen_tsx-->src_client_show_mode_ts
 src_client_components_MapScreen_tsx-->src_client_components_MapTrail_tsx
 src_client_components_MapScreen_tsx-->src_client_components_MapWorkspace_tsx
 src_client_components_MapScreen_tsx-->src_client_components_StatusPanel_tsx
@@ -167,6 +173,7 @@ src_client_components_MapWorkspace_tsx-->src_shared_api_ts
 src_client_components_MapWorkspace_tsx-->src_shared_map_ts
 src_client_components_MapWorkspace_tsx-->src_client_api_ts
 src_client_components_MapWorkspace_tsx-->src_client_outline_ts
+src_client_components_MapWorkspace_tsx-->src_client_show_mode_ts
 src_client_components_MapWorkspace_tsx-->src_client_components_AreaNameForm_tsx
 src_client_components_MapWorkspace_tsx-->src_client_components_DraftLayer_tsx
 src_client_components_MapWorkspace_tsx-->src_client_components_DrawingCard_tsx
@@ -214,6 +221,7 @@ src_client_main_tsx-->src_client_styles_library_css
 src_client_main_tsx-->src_client_styles_open_map_css
 src_client_main_tsx-->src_client_styles_pickers_css
 src_client_main_tsx-->src_client_styles_shared_css
+src_client_main_tsx-->src_client_styles_show_mode_css
 src_client_main_tsx-->src_client_styles_tool_cards_css
 src_server_app_ts-->src_shared_api_ts
 src_server_app_ts-->src_shared_folders_ts

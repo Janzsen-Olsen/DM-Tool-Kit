@@ -1,0 +1,33 @@
+/* Show mode: the open map fills the TV or projector with every control hidden. */
+
+.map-screen[data-showing='true'] .map-screen__bar,
+.map-screen[data-showing='true'] .map-workspace__tools,
+.map-screen[data-showing='true'] .leaflet-control-container {
+  display: none;
+}
+
+/* Names are read from across the table. */
+.map-screen[data-showing='true'] .leaflet-tooltip.map-area-name {
+  font-size: 24px;
+}
+
+.show-hint {
+  position: fixed;
+  bottom: var(--space-8);
+  left: 50%;
+  z-index: 1001; /* Above the map, like the buttons in its corner. */
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: rgb(18 20 24 / 85%);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: show-hint-fade 1s 5s forwards;
+}
+
+@keyframes show-hint-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

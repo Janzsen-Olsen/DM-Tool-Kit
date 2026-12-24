@@ -51,6 +51,7 @@ The server and the browser app never import each other. They meet only through
 | `src/client/api.ts`                      | The only code in the app that calls the server                                                    |
 | `src/client/App.tsx`                     | Chooses the screen: campaign home, or one open map                                                |
 | `src/client/navigation.ts`               | Which map or folder is open, and the maps above it, kept in the page address                      |
+| `src/client/show-mode.ts`                | Turning show mode on, and getting around in it with no buttons on screen                          |
 | `src/client/folder-view.ts`              | What the folder screens show: contents, paths, places to move to, search                          |
 | `src/client/picked-file.ts`              | Which files can be picked, and the advice for ones that cannot be added                           |
 | `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing, naming or editing                          |
@@ -159,6 +160,16 @@ picture, so deleting a pin or folder leaves its file.
 3. The address lists every map on the way down (`#/maps/<world>/<region>/<city>`).
    `MapTrail` turns that into the links back up. The trail is the way the DM came, not a
    fixed parent, so one city map can be linked from several maps.
+
+## How show mode works
+
+1. **Show fullscreen**, on an open map, puts the whole page into the browser's fullscreen.
+   That is the only record of show mode being on (`src/client/show-mode.ts`), so Esc always
+   ends it, and opening another map does not.
+2. `App` passes `isShowing` to `MapScreen`, which marks the page with it. `show-mode.css`
+   then hides the bar, the buttons and cards, and Leaflet's zoom buttons.
+3. Clicking a linked area still opens its map. A right-click or Backspace goes back up the
+   trail in the page address.
 
 ## Developer tools
 

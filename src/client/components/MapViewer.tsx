@@ -113,6 +113,7 @@ function createViewer(
   const viewer = Leaflet.map(container, {
     crs: Leaflet.CRS.Simple,
     attributionControl: false,
+    trackResize: false, // Leaflet only notices the window changing size; see below.
     zoomSnap: 0.25,
     maxZoom: fullZoom + EXTRA_ZOOM_LEVELS,
   });
@@ -135,5 +136,10 @@ function createViewer(
   viewer.setMaxBounds(edges);
   limitZoomOut();
   viewer.on('resize', limitZoomOut);
+
+  // The map's space also changes when show mode hides the bar above it.
+  const sizeWatcher = new ResizeObserver(() => viewer.invalidateSize());
+  sizeWatcher.observe(container);
+  viewer.on('unload', () => sizeWatcher.disconnect());
   return viewer;
 }

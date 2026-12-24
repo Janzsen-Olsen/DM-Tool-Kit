@@ -13,14 +13,14 @@ open its map, click a city to open that, and show it all on a TV or projector ov
 Early development. The kit is built in small steps, each one reviewed before the next
 begins.
 
-| Step | What it adds                                                      | Status  |
-| ---- | ----------------------------------------------------------------- | ------- |
-| 0    | Foundation: app skeleton, automatic checks, docs, sample campaign | Done    |
-| 1    | Show one map: import an image, pan and zoom                       | Done    |
-| 2    | Clickable areas: draw pins and outlines, name them, save them     | Done    |
-| 3    | Layers: an area opens another map; breadcrumbs lead back up       | Done    |
-| 3.5  | Folders: sort maps into folders, and find them there when linking | Done    |
-| 4    | Show mode: fullscreen on the TV or projector, controls hidden     | Planned |
+| Step | What it adds                                                      | Status |
+| ---- | ----------------------------------------------------------------- | ------ |
+| 0    | Foundation: app skeleton, automatic checks, docs, sample campaign | Done   |
+| 1    | Show one map: import an image, pan and zoom                       | Done   |
+| 2    | Clickable areas: draw pins and outlines, name them, save them     | Done   |
+| 3    | Layers: an area opens another map; breadcrumbs lead back up       | Done   |
+| 3.5  | Folders: sort maps into folders, and find them there when linking | Done   |
+| 4    | Show mode: fullscreen on the TV or projector, controls hidden     | Done   |
 
 ### Ideas for later
 
@@ -49,6 +49,14 @@ npm start        # starts the app
 ```
 
 Then open <http://localhost:4317>.
+
+### Showing maps on a TV or projector
+
+1. Connect the TV or projector and drag the browser window onto it.
+2. Open a map and click **Show fullscreen**. Every button disappears, and areas and pins
+   stay hidden until the mouse is over one.
+3. Click a linked area or pin to open its map. Right-click, or press Backspace, to go back
+   up. Press Esc to finish.
 
 ### Opening your own campaign
 

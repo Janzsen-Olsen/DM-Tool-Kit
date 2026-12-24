@@ -108,3 +108,11 @@ into real folders on disk, and a map file does not say which folder it is in. So
 never touches a map, links keep working wherever a map is moved, and deleting a folder is
 one safe save instead of many. The cost: the folders are seen only in the app, not in the
 computer's own file window.
+
+## 16. Show mode is the browser's own fullscreen (2026-12-24)
+
+The app keeps no show mode setting of its own; it asks the browser whether the page is
+fullscreen. Browsers always let Esc leave fullscreen, so a separate setting could get out
+of step. The DM and the players see the same picture. The cost: browsers without
+fullscreen, such as on an iPhone, have no show mode. A separate player window, with the
+DM's controls kept on the laptop, would be a later step.

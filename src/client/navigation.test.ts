@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { folderAddress, folderFromAddress, mapAddress, trailFromAddress } from './navigation';
+import {
+  addressAbove,
+  folderAddress,
+  folderFromAddress,
+  mapAddress,
+  trailFromAddress,
+} from './navigation';
 
 describe('mapAddress', () => {
   it('remembers the maps above, so there is a way back up', () => {
@@ -11,6 +17,17 @@ describe('mapAddress', () => {
   it('goes back up instead of looping when the map is already above', () => {
     expect(mapAddress('world', ['world', 'region'])).toBe('#/maps/world');
     expect(mapAddress('region', ['world', 'region', 'city'])).toBe('#/maps/world/region');
+  });
+});
+
+describe('addressAbove', () => {
+  it('leads to the map one level up, keeping the way further up', () => {
+    expect(addressAbove(['world', 'region'])).toBe('#/maps/world/region');
+    expect(addressAbove(['world'])).toBe('#/maps/world');
+  });
+
+  it('leads nowhere from the highest map', () => {
+    expect(addressAbove([])).toBeUndefined();
   });
 });
 
