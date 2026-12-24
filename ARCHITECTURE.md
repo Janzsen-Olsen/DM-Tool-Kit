@@ -55,6 +55,7 @@ The server and the browser app never import each other. They meet only through
 | `src/client/folder-view.ts`              | What the folder screens show: contents, paths, places to move to, search                          |
 | `src/client/picked-file.ts`              | Which files can be picked, and the advice for ones that cannot be added                           |
 | `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing, naming or editing                          |
+| `src/client/components/MenuButton.tsx`   | A button that opens a menu: the Areas menu, and the three dots on each row                        |
 | `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the two layers it shows (`AreaLayer`, `DraftLayer`) draw with Leaflet |
 | `src/client/map-position.ts`             | Converts between our points (0 to 1) and Leaflet's positions                                      |
 | `src/client/outline.ts`                  | Outline helpers: which area is larger, and ids for new areas                                      |
@@ -134,8 +135,9 @@ is linked. `folders-file.ts` makes the changes, sent to `/api/folders/<id>` and
 
 ## How an area is drawn and saved
 
-1. `MapWorkspace` remembers what the DM is doing: looking, adding an outline or pin, or
-   naming it. The cards in the corner (`DrawingCard`, `PlacePinCard`, `AreaNameForm`,
+1. `MapWorkspace` remembers what the DM is doing: looking, editing, adding an outline or
+   pin, or naming it. The **Areas** menu (`AreasMenu`) turns editing on, and `EditAreasCard`
+   then offers to add more. The other cards in the corner (`DrawingCard`, `PlacePinCard`, `AreaNameForm`,
    `SelectedAreaCard`) and the map tell it about clicks.
 2. `MapViewer` starts Leaflet. `DraftLayer` draws the area being added and `AreaLayer`
    draws the saved ones, largest first with pins on top, so a city inside a kingdom stays
@@ -155,15 +157,15 @@ picture, so deleting a pin or folder leaves its file.
 ## How an area opens another map
 
 1. `MapPicker`, on the area's card, saves the chosen map's id as the area's `opens`.
-2. Clicking a linked area opens its map. `MapWorkspace` decides this: while the DM has
-   **Edit areas** on, or if the linked map was deleted, the click shows the card instead.
+2. Clicking a linked area opens its map. `MapWorkspace` decides this: while the DM is
+   editing areas, or if the linked map was deleted, the click shows the card instead.
 3. The address lists every map on the way down (`#/maps/<world>/<region>/<city>`).
    `MapTrail` turns that into the links back up. The trail is the way the DM came, not a
    fixed parent, so one city map can be linked from several maps.
 
 ## How show mode works
 
-1. **Show fullscreen**, on an open map, puts the whole page into the browser's fullscreen.
+1. The fullscreen icon (`FullscreenButton`), on an open map, puts the whole page into the browser's fullscreen.
    That is the only record of show mode being on (`src/client/show-mode.ts`), so Esc always
    ends it, and opening another map does not.
 2. `App` passes `isShowing` to `MapScreen`, which marks the page with it. `show-mode.css`

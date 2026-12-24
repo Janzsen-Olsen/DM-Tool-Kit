@@ -53,7 +53,7 @@ Then open <http://localhost:4317>.
 ### Showing maps on a TV or projector
 
 1. Connect the TV or projector and drag the browser window onto it.
-2. Open a map and click **Show fullscreen**. Every button disappears, and areas and pins
+2. Open a map and click the fullscreen icon in the top right corner. Every button disappears, and areas and pins
    stay hidden until the mouse is over one.
 3. Click a linked area or pin to open its map. Right-click, or press Backspace, to go back
    up. Press Esc to finish.

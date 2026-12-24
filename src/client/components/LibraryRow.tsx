@@ -7,7 +7,8 @@ import type { ApiError } from '../../shared/api';
 import { MAX_TITLE_LENGTH } from '../../shared/map';
 import type { Place } from '../folder-view';
 import { MoveForm } from './MoveForm';
-import { RowMenu, type MenuAction } from './RowMenu';
+import type { MenuAction } from './MenuButton';
+import { RowMenu } from './RowMenu';
 
 interface LibraryRowProps {
   kind: 'map' | 'folder';
