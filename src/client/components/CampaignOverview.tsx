@@ -2,7 +2,13 @@
 import type { Campaign } from '../../shared/campaign';
 import { MapsPanel } from './MapsPanel';
 
-export function CampaignOverview({ campaign }: { campaign: Campaign }) {
+interface CampaignOverviewProps {
+  campaign: Campaign;
+  /** The id of the folder to show. `null` is the top level. */
+  openFolderId: string | null;
+}
+
+export function CampaignOverview({ campaign, openFolderId }: CampaignOverviewProps) {
   return (
     <div className="campaign">
       <section className="campaign__hero">
@@ -11,7 +17,7 @@ export function CampaignOverview({ campaign }: { campaign: Campaign }) {
         {campaign.tagline && <p className="campaign__tagline">{campaign.tagline}</p>}
       </section>
 
-      <MapsPanel />
+      <MapsPanel openFolderId={openFolderId} />
     </div>
   );
 }

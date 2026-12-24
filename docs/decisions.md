@@ -100,3 +100,11 @@ A map does not store which map is above it. The page address lists the maps the 
 through, and the links back up are made from that. One map can then be opened from several
 places, a refresh keeps the trail, and there is no second copy of each link to keep in
 step. The cost: a map opened straight from the list shows no maps above it.
+
+## 15. Folders live in one file, apart from the maps (2026-12-24)
+
+`folders.json` lists the folders and which map is in each. The maps' files are not moved
+into real folders on disk, and a map file does not say which folder it is in. Sorting then
+never touches a map, links keep working wherever a map is moved, and deleting a folder is
+one safe save instead of many. The cost: the folders are seen only in the app, not in the
+computer's own file window.

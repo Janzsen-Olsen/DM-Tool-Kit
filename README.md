@@ -19,7 +19,15 @@ begins.
 | 1    | Show one map: import an image, pan and zoom                       | Done    |
 | 2    | Clickable areas: draw pins and outlines, name them, save them     | Done    |
 | 3    | Layers: an area opens another map; breadcrumbs lead back up       | Done    |
+| 3.5  | Folders: sort maps into folders, and find them there when linking | Done    |
 | 4    | Show mode: fullscreen on the TV or projector, controls hidden     | Planned |
+
+### Ideas for later
+
+Agreed as worth doing, but not planned yet.
+
+- **Time period switch.** When a region has a map for each era, a switch on the open map
+  flips between them, so players see the place change over time.
 
 ## Running it
 

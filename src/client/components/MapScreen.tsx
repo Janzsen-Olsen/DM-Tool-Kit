@@ -14,14 +14,15 @@ interface MapScreenProps {
 export function MapScreen({ mapId, above }: MapScreenProps) {
   const map = useMap(mapId);
   const { list } = useMaps();
-  const allMaps = list.status === 'loaded' ? list.data.maps : undefined;
+  const library = list.status === 'loaded' ? list.data : undefined;
 
   return (
     <div className="map-screen">
       <header className="map-screen__bar">
         <MapTrail
+          mapId={mapId}
           above={above}
-          allMaps={allMaps}
+          library={library}
           title={map.status === 'loaded' ? map.data.title : undefined}
         />
       </header>
@@ -37,7 +38,7 @@ export function MapScreen({ mapId, above }: MapScreenProps) {
       {map.status === 'loaded' && (
         <MapWorkspace
           initialMap={map.data}
-          allMaps={allMaps}
+          library={library}
           onOpenMap={(id) => goToMap(id, [...above, mapId])}
         />
       )}

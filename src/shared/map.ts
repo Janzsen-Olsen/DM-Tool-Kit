@@ -13,7 +13,7 @@ import { z } from 'zod';
 export const CURRENT_MAP_FORMAT_VERSION = 1;
 
 /** Ids become file names and web addresses, so only these characters are allowed. */
-const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** A plain file name with an ending we can open. No folders, so it cannot point elsewhere. */
 const IMAGE_NAME_PATTERN = /^[a-z0-9-]+\.(png|jpg|webp)$/;

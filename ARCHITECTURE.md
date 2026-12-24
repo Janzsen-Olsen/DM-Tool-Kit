@@ -40,6 +40,9 @@ The server and the browser app never import each other. They meet only through
 | `src/shared/api.ts`                      | Every server address (`API_ROUTES`) and the shape of its answer                                   |
 | `src/server/campaign-folder.ts`          | Reads `campaign.json` from disk                                                                   |
 | `src/shared/map.ts`                      | The map file format, and the tile numbers both sides rely on                                      |
+| `src/shared/folders.ts`                  | The `folders.json` format, and how to find what is in which folder                                |
+| `src/server/folders-file.ts`             | The only code that reads and changes `folders.json`                                               |
+| `src/server/json-file.ts`                | Saving a JSON file so that a crash cannot damage it                                               |
 | `src/server/map-folder.ts`               | The only code that reads and saves maps on disk                                                   |
 | `src/server/pin-image-folder.ts`         | Saves and lists the DM's own pictures for pins                                                    |
 | `src/server/tile-maker.ts`               | Cuts maps into tiles and shrinks pin pictures; the only code that uses sharp                      |
@@ -47,7 +50,8 @@ The server and the browser app never import each other. They meet only through
 | `src/server/main.ts`                     | Starts the server and reads its settings                                                          |
 | `src/client/api.ts`                      | The only code in the app that calls the server                                                    |
 | `src/client/App.tsx`                     | Chooses the screen: campaign home, or one open map                                                |
-| `src/client/navigation.ts`               | Which map is open and the maps above it, kept in the page address                                 |
+| `src/client/navigation.ts`               | Which map or folder is open, and the maps above it, kept in the page address                      |
+| `src/client/folder-view.ts`              | What the folder screens show: contents, paths, places to move to, search                          |
 | `src/client/picked-file.ts`              | Which files can be picked, and the advice for ones that cannot be added                           |
 | `src/client/components/MapWorkspace.tsx` | What the DM is doing on an open map: looking, drawing, naming or editing                          |
 | `src/client/components/MapViewer.tsx`    | Pan and zoom. Only this and the two layers it shows (`AreaLayer`, `DraftLayer`) draw with Leaflet |
@@ -60,6 +64,7 @@ The server and the browser app never import each other. They meet only through
 ```
 my-campaign/
   campaign.json     name and settings (src/shared/campaign.ts)
+  folders.json      the folders, and which maps are in them (src/shared/folders.ts)
   maps/
     <id>.png        a map picture, exactly as the DM added it (or .jpg, .webp)
     <id>.json       its map file (src/shared/map.ts)
@@ -97,6 +102,22 @@ Files carry a `formatVersion`. Bump it only for changes old files must be conver
 
 Tiles are 256 pixel squares at `tiles/<id>/<zoom>/<row>/<column>.webp`. Zoom 0 fits the
 whole map in one tile, and each level doubles the detail up to the picture's full size.
+
+## How maps are sorted into folders
+
+Folders exist only in `folders.json`. It lists each folder with its `id`, `name` and
+`parent` (the folder it is in, or `null` at the top level), and `places` says which folder
+each map is in, by id. The map files themselves never move, so sorting cannot break a link.
+
+- A campaign with no `folders.json` has no folders. The first one added creates the file.
+- A map with no place, or whose folder is missing, is at the top level. None can be lost.
+- If the file is damaged, the app says so, lists every map together and never saves over it.
+- Deleting a folder moves what is in it up a level.
+
+`GET /api/maps` answers with every map and folder together. `MapsPanel` shows the one folder
+in the page address (`#/folders/<id>`), and `MapChoices` shows the same folders when an area
+is linked. `folders-file.ts` makes the changes, sent to `/api/folders/<id>` and
+`/api/maps/<id>/folder`.
 
 ## How a map is renamed or deleted
 

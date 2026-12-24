@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapAddress, trailFromAddress } from './navigation';
+import { folderAddress, folderFromAddress, mapAddress, trailFromAddress } from './navigation';
 
 describe('mapAddress', () => {
   it('remembers the maps above, so there is a way back up', () => {
@@ -19,5 +19,17 @@ describe('trailFromAddress', () => {
     expect(trailFromAddress('')).toEqual([]);
     expect(trailFromAddress('#/')).toEqual([]);
     expect(trailFromAddress('#/maps/')).toEqual([]);
+  });
+});
+
+describe('folderAddress', () => {
+  it('leads to a folder, or to the top level', () => {
+    expect(folderFromAddress(folderAddress('folder-1a2b'))).toBe('folder-1a2b');
+    expect(folderFromAddress(folderAddress(null))).toBeNull();
+  });
+
+  it('is not mixed up with a map', () => {
+    expect(folderFromAddress(mapAddress('world'))).toBeNull();
+    expect(trailFromAddress(folderAddress('folder-1a2b'))).toEqual([]);
   });
 });
