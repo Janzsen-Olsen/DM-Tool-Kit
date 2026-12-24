@@ -17,7 +17,10 @@ export const API_ROUTES = {
   maps: '/api/maps',
   /** Tile pictures live under here. Build a full address with `tileUrl`. */
   tiles: '/api/tiles',
-  /** POST adds a picture for a pin: it is the request body. GET fetches one by name. */
+  /**
+   * The campaign's pin pictures, which every map shares. GET lists them. POST adds one:
+   * the picture is the request body. Build the address of one with `pinImageUrl`.
+   */
   pinImages: '/api/pin-images',
 } as const;
 
@@ -74,6 +77,11 @@ export interface RenameMapRequest {
 export type SaveAreaRequest = WithoutId<Area>;
 /** Leaves each kind of area its own fields, which a plain `Omit` would not. */
 type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never;
+
+/** The answer when listing pin pictures: their names, newest first. */
+export interface PinImageListResponse {
+  images: string[];
+}
 
 /** The answer after adding a pin picture: the name to save as the pin's `image`. */
 export interface PinImageResponse {

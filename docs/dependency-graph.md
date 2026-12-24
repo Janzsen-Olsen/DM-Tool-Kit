@@ -29,7 +29,7 @@ subgraph src["src"]
       src_client_components_AreaLayer_tsx["AreaLayer.tsx"]
       src_client_components_PlacePinCard_tsx["PlacePinCard.tsx"]
       src_client_components_SelectedAreaCard_tsx["SelectedAreaCard.tsx"]
-      src_client_components_PinPictureButtons_tsx["PinPictureButtons.tsx"]
+      src_client_components_PinPicturePicker_tsx["PinPicturePicker.tsx"]
       src_client_components_StatusPanel_tsx["StatusPanel.tsx"]
     end
     src_client_navigation_ts["navigation.ts"]
@@ -119,10 +119,11 @@ src_client_components_AreaLayer_tsx-->src_client_pin_icon_ts
 src_client_components_SelectedAreaCard_tsx-->src_shared_api_ts
 src_client_components_SelectedAreaCard_tsx-->src_shared_map_ts
 src_client_components_SelectedAreaCard_tsx-->src_client_components_AreaNameForm_tsx
-src_client_components_SelectedAreaCard_tsx-->src_client_components_PinPictureButtons_tsx
-src_client_components_PinPictureButtons_tsx-->src_shared_api_ts
-src_client_components_PinPictureButtons_tsx-->src_client_api_ts
-src_client_components_PinPictureButtons_tsx-->src_client_picked_file_ts
+src_client_components_SelectedAreaCard_tsx-->src_client_components_PinPicturePicker_tsx
+src_client_components_PinPicturePicker_tsx-->src_shared_api_ts
+src_client_components_PinPicturePicker_tsx-->src_client_api_ts
+src_client_components_PinPicturePicker_tsx-->src_client_picked_file_ts
+src_client_components_PinPicturePicker_tsx-->src_client_pin_icon_ts
 src_client_main_tsx-->src_client_App_tsx
 src_client_main_tsx-->src_client_styles_global_css
 src_server_app_ts-->src_shared_api_ts
@@ -135,6 +136,7 @@ src_server_map_folder_ts-->src_shared_api_ts
 src_server_map_folder_ts-->src_shared_map_ts
 src_server_map_folder_ts-->src_server_tile_maker_ts
 src_server_tile_maker_ts-->src_shared_map_ts
+src_server_pin_image_folder_ts-->src_shared_map_ts
 src_server_pin_image_folder_ts-->src_server_tile_maker_ts
 src_server_main_ts-->src_server_app_ts
 ```

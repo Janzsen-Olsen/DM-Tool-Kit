@@ -573,6 +573,10 @@ p {
   opacity: 0;
 }
 
+.map-pin {
+  fill: var(--color-accent);
+}
+
 .map-pin svg {
   display: block;
   fill: var(--color-accent);
@@ -693,4 +697,39 @@ p {
 .tool-card__buttons {
   display: flex;
   gap: var(--space-2);
+}
+
+/* The pictures a pin can have. A long list scrolls instead of covering the map. */
+.picture-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
+  max-height: 240px;
+  padding: 2px; /* Room for the outline around a chosen picture. */
+  overflow-y: auto;
+}
+
+.picture-list__choice {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
+.picture-list__choice:hover {
+  border-color: var(--color-accent);
+}
+
+.picture-list__choice[aria-pressed='true'] {
+  outline: 2px solid var(--color-accent);
+}
+
+.picture-list__choice img {
+  width: 100%;
+  height: 100%;
 }

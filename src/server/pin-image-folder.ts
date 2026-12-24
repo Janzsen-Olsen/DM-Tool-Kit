@@ -1,5 +1,5 @@
 /**
- * Saves the DM's own pictures for pins in the campaign folder.
+ * Keeps the DM's own pictures for pins in the campaign folder. Every map shares them.
  *
  *   pin-images/<name>.webp    shrunk by tile-maker.ts; the name comes from what is in it
  *
@@ -7,13 +7,29 @@
  * also why deleting a pin leaves its picture: another pin may be using it.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
+import { isPinImageName } from '../shared/map';
 import { inspectPicture, makePinPicture } from './tile-maker';
 
 export const pinImagesDir = (campaignDir: string) => path.join(campaignDir, 'pin-images');
+
+/** Lists the file names of the campaign's pin pictures, the newest first. */
+export async function listPinImages(campaignDir: string): Promise<string[]> {
+  if (!existsSync(pinImagesDir(campaignDir))) return [];
+  const names = (await readdir(pinImagesDir(campaignDir))).filter(isPinImageName);
+  const pictures = await Promise.all(
+    names.map(async (name) => {
+      const { mtimeMs } = await stat(path.join(pinImagesDir(campaignDir), name));
+      return { name, addedAt: mtimeMs };
+    }),
+  );
+  pictures.sort((a, b) => b.addedAt - a.addedAt);
+  return pictures.map(({ name }) => name);
+}
 
 /** Saves a picture and returns its file name, or undefined if it is not one we can open. */
 export async function addPinImage(

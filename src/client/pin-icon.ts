@@ -9,6 +9,9 @@ import { pinImageUrl } from '../shared/api';
 const DRAWING_WIDTH = 28;
 const DRAWING_HEIGHT = 38;
 
+/** The pin's edge, for an SVG drawing of the size above. */
+export const PIN_SHAPE = 'M14 37 C14 37 26 22 26 13 A12 12 0 0 0 2 13 C2 22 14 37 14 37 Z';
+
 const STANDARD_WIDTH = 28;
 const WITH_PICTURE_WIDTH = 56;
 
@@ -26,7 +29,7 @@ export function pinIcon(isSelected: boolean, image?: string): Leaflet.DivIcon {
     html: `
       <svg viewBox="0 0 ${DRAWING_WIDTH} ${DRAWING_HEIGHT}" width="${width}" height="${height}"
         aria-hidden="true">
-        <path d="M14 37 C14 37 26 22 26 13 A12 12 0 0 0 2 13 C2 22 14 37 14 37 Z" />
+        <path d="${PIN_SHAPE}" />
         ${image ? pictureWindow(image) : '<circle cx="14" cy="13" r="4.5" />'}
       </svg>`,
     iconSize: [width, height + REACH_BELOW_TIP],

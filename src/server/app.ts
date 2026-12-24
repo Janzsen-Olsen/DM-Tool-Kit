@@ -16,6 +16,7 @@ import {
   type ApiError,
   type CampaignResponse,
   type MapResponse,
+  type PinImageListResponse,
   type PinImageResponse,
   type RenameMapRequest,
   type SaveAreaRequest,
@@ -32,7 +33,7 @@ import {
   saveArea,
   tilesDir,
 } from './map-folder';
-import { addPinImage, pinImagesDir } from './pin-image-folder';
+import { addPinImage, listPinImages, pinImagesDir } from './pin-image-folder';
 
 /** The largest map picture the app will take: 1 GB. */
 const MAX_UPLOAD_BYTES = 1024 ** 3;
@@ -154,6 +155,11 @@ export function buildApp(options: AppOptions): FastifyInstance {
       return reply.code(201).send(body);
     },
   );
+
+  app.get(API_ROUTES.pinImages, async () => {
+    const body: PinImageListResponse = { images: await listPinImages(options.campaignDir) };
+    return body;
+  });
 
   app.post<{ Body: Readable }>(
     API_ROUTES.pinImages,
