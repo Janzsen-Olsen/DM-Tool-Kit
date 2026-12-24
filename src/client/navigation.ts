@@ -38,6 +38,18 @@ export function goToMap(id: string, above?: string[]): void {
   window.location.hash = mapAddress(id, above);
 }
 
+/** Goes back up to the last map in `above`. On the highest map there is nowhere to go. */
+export function goUpFrom(above: string[]): void {
+  const address = addressAbove(above);
+  if (address) window.location.hash = address;
+}
+
+/** The address of the last map in `above`, or undefined when there is none. */
+export function addressAbove(above: string[]): string | undefined {
+  const id = above.at(-1);
+  return id && mapAddress(id, above.slice(0, -1));
+}
+
 /** The map ids in an address, highest first. Empty on the home screen. */
 export function trailFromAddress(address: string): string[] {
   if (!address.startsWith(MAP_ADDRESS)) return [];

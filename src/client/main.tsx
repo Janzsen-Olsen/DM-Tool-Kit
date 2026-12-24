@@ -11,6 +11,7 @@ import './styles/open-map.css';
 import './styles/areas.css';
 import './styles/tool-cards.css';
 import './styles/pickers.css';
+import './styles/show-mode.css';
 
 const root = document.getElementById('root');
 if (!root) {
