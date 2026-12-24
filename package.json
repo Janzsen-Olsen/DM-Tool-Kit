@@ -15,7 +15,11 @@
     "check:deps": "depcruise src",
     "check:licenses": "tsx scripts/check-licenses.ts",
     "graph": "tsx scripts/draw-dependency-graph.ts",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:deps && npm run check:licenses"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run test:tools && npm run check:deps && npm run check:licenses",
+    "test:tools": "tsx --test tools/code-search/src/*.test.ts",
+    "search": "npm --prefix tools/code-search run --silent search --",
+    "search:install": "npm --prefix tools/code-search ci",
+    "check:search": "npm --prefix tools/code-search run --silent check"
   },
   "repository": {
     "type": "git",

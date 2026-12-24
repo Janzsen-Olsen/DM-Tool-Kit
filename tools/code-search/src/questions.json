@@ -1,0 +1,50 @@
+[
+  {
+    "question": "Where is the campaign file format defined?",
+    "expect": ["src/shared/campaign.ts"]
+  },
+  {
+    "question": "Which code reads campaign files from disk?",
+    "expect": ["src/server/campaign-folder.ts"]
+  },
+  {
+    "question": "Where does the browser app send requests to the server?",
+    "expect": ["src/client/api.ts"]
+  },
+  {
+    "question": "Where are the app's colours, fonts and spacing set?",
+    "expect": ["src/client/styles/global.css"]
+  },
+  {
+    "question": "What port does the server listen on?",
+    "expect": ["src/server/main.ts", "ARCHITECTURE.md"]
+  },
+  {
+    "question": "Rules for which parts of the code may import which",
+    "expect": [".dependency-cruiser.cjs"]
+  },
+  {
+    "question": "Which software licences are allowed for packages?",
+    "expect": ["scripts/check-licenses.ts", "docs/decisions.md"]
+  },
+  {
+    "question": "Why was TypeScript chosen as the language?",
+    "expect": ["docs/decisions.md"]
+  },
+  {
+    "question": "How do I submit a change, and do contributors need to sign anything?",
+    "expect": ["CONTRIBUTING.md"]
+  },
+  {
+    "question": "Where is the list of server addresses the app can call?",
+    "expect": ["src/shared/api.ts"]
+  },
+  {
+    "question": "What does the screen show when the campaign fails to load?",
+    "expect": ["src/client/components/StatusPanel.tsx", "src/client/App.tsx"]
+  },
+  {
+    "question": "What runs on GitHub for every pull request?",
+    "expect": [".github/workflows/checks.yml"]
+  }
+]
