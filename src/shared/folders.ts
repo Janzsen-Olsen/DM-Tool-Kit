@@ -7,13 +7,10 @@
  * Wherever the kit names a folder, `null` means the top level, outside every folder.
  */
 import { z } from 'zod';
-import { ID_PATTERN, MAX_TITLE_LENGTH, PIN_IMAGE_PATTERN } from './map';
+import { COLOR_PATTERN, ID_PATTERN, MAX_TITLE_LENGTH, PIN_IMAGE_PATTERN } from './map';
 
 /** Bumped only when the file format changes in a way old files need converting for. */
 export const CURRENT_FOLDERS_FORMAT_VERSION = 1;
-
-/** Colors are written like `#c9a35b`: two digits each for red, green and blue. */
-export const FOLDER_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
 
 const idSchema = z.string().regex(ID_PATTERN, 'An id may only use a-z, 0-9 and single dashes.');
 
@@ -25,7 +22,7 @@ export const folderSchema = z.object({
   /** The id of the folder this one is inside. */
   parent: idSchema.nullable(),
   /** The DM's own color, or `null` for the standard one. */
-  color: z.string().regex(FOLDER_COLOR_PATTERN, 'That is not a color.').nullable().default(null),
+  color: z.string().regex(COLOR_PATTERN, 'That is not a color.').nullable().default(null),
   /**
    * The DM's own picture, or `null` for the folder drawing. It is a file name in
    * `pin-images/`, because pins and folders share the same pictures.

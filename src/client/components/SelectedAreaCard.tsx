@@ -1,9 +1,10 @@
 /** Shown when an area or pin is selected: its name, the map it opens, and ways to change it. */
 import { useState } from 'react';
 import type { ApiError, MapListResponse } from '../../shared/api';
-import type { Area } from '../../shared/map';
+import type { Area, AreaLook } from '../../shared/map';
 import { PIN_SHAPE } from '../pin-icon';
 import { AreaLink } from './AreaLink';
+import { AreaLookForm } from './AreaLookForm';
 import { AreaNameForm } from './AreaNameForm';
 import { MapPicker } from './MapPicker';
 import { PicturePicker } from './PicturePicker';
@@ -18,6 +19,9 @@ interface SelectedAreaCardProps {
   onRename: (name: string) => Promise<void>;
   /** Starts reshaping an outline or moving a pin. */
   onReshape: () => void;
+  /** Shows a look on the map without saving it. Only used for outlines, like `onLookChange`. */
+  onLookPreview: (look: AreaLook) => void;
+  onLookChange: (look: AreaLook) => Promise<void>;
   /** Only used for pins. */
   onPictureChange: (image: string | undefined) => Promise<void>;
   /** Saves which map the area opens. Undefined means none. */
@@ -32,13 +36,15 @@ export function SelectedAreaCard({
   onOpenMap,
   onRename,
   onReshape,
+  onLookPreview,
+  onLookChange,
   onPictureChange,
   onLinkChange,
   onDelete,
 }: SelectedAreaCardProps) {
   const isPin = area.shape === 'pin';
   const [mode, setMode] = useState<
-    'viewing' | 'renaming' | 'choosing-picture' | 'choosing-map' | 'deleting'
+    'viewing' | 'renaming' | 'choosing-look' | 'choosing-picture' | 'choosing-map' | 'deleting'
   >('viewing');
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -85,6 +91,15 @@ export function SelectedAreaCard({
             <button type="button" className="button button--quiet" onClick={onReshape}>
               {isPin ? 'Move' : 'Reshape'}
             </button>
+            {!isPin && (
+              <button
+                type="button"
+                className="button button--quiet"
+                onClick={() => setMode('choosing-look')}
+              >
+                Color
+              </button>
+            )}
             {isPin && (
               <button
                 type="button"
@@ -111,6 +126,15 @@ export function SelectedAreaCard({
           initialName={area.name}
           backLabel="Cancel"
           onSave={handleRename}
+          onBack={() => setMode('viewing')}
+        />
+      )}
+
+      {mode === 'choosing-look' && area.shape === 'outline' && (
+        <AreaLookForm
+          look={area}
+          onPreview={onLookPreview}
+          onChange={onLookChange}
           onBack={() => setMode('viewing')}
         />
       )}

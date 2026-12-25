@@ -191,6 +191,16 @@ describe('areas', () => {
     expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...northreach }]);
   });
 
+  it("saves an area's own color and shading, and refuses ones that make no sense", async () => {
+    const map = await addTown();
+    const styled = { ...northreach, color: '#5f8fc9', shading: 0.6 };
+    expect((await save(map.id, 'area-1', styled)).statusCode).toBe(200);
+    expect(await savedAreas(map.id)).toEqual([{ id: 'area-1', ...styled }]);
+
+    expect((await save(map.id, 'area-1', { ...styled, color: 'blue' })).statusCode).toBe(400);
+    expect((await save(map.id, 'area-1', { ...styled, shading: 2 })).statusCode).toBe(400);
+  });
+
   it('refuses a link that is not a map id', async () => {
     const map = await addTown();
     const response = await save(map.id, 'area-1', { ...northreach, opens: '../secrets' });

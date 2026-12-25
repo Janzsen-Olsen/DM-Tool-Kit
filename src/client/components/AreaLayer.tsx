@@ -2,6 +2,7 @@
 import Leaflet from 'leaflet';
 import { useEffect, useEffectEvent } from 'react';
 import type { Area, MapFile } from '../../shared/map';
+import { areaOutline } from '../area-outline';
 import { toLeaflet } from '../map-position';
 import { largestFirst } from '../outline';
 import { pinIcon } from '../pin-icon';
@@ -68,7 +69,7 @@ function createShape(
       keyboard: isClickable,
     });
   }
-  return Leaflet.polygon(positions, {
+  return areaOutline(positions, area.shape === 'outline' ? area : {}, {
     className: isSelected ? 'map-area map-area--selected' : 'map-area',
     interactive: isClickable,
     bubblingMouseEvents: false, // A click on an area is not also a click on the map.

@@ -1,27 +1,29 @@
 /* Areas and pins drawn on a map, hidden or shown, and the outline being traced or reshaped. */
 
-/* Leaflet draws shapes in blue with attributes, which any CSS rule replaces. */
+/*
+ * Leaflet draws shapes in blue with attributes, which any CSS rule replaces. An area with
+ * its own color or shading brings them along as variables (src/client/area-outline.ts).
+ */
 .map-area {
-  stroke: var(--color-accent);
+  stroke: var(--area-color, var(--color-accent));
   stroke-width: 2px;
-  fill: var(--color-accent);
-  fill-opacity: 0.12;
+  fill: var(--area-color, var(--color-accent));
+  fill-opacity: var(--area-shading, 0.12);
 }
 
 .map-area:hover {
-  fill-opacity: 0.28;
+  fill-opacity: var(--area-shading, 0.28);
 }
 
 .map-area--selected {
   stroke-width: 3px;
-  fill-opacity: 0.35;
 }
 
 /*
  * Areas start out hidden, so the map looks untouched. The mouse brings up a thin border
  * and the name. Transparent shapes can still be clicked; ones with no fill could not.
  */
-.map-viewer[data-areas-shown='false'] .map-area {
+.map-viewer[data-areas-shown='false'] .map-area:not(.map-area--selected) {
   fill-opacity: 0;
 }
 

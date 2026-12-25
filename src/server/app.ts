@@ -27,8 +27,7 @@ import {
   type RenameMapRequest,
   type SaveAreaRequest,
 } from '../shared/api';
-import { FOLDER_COLOR_PATTERN } from '../shared/folders';
-import { areaSchema, MAX_TITLE_LENGTH, PIN_IMAGE_PATTERN } from '../shared/map';
+import { areaSchema, COLOR_PATTERN, MAX_TITLE_LENGTH, PIN_IMAGE_PATTERN } from '../shared/map';
 import { loadCampaign } from './campaign-folder';
 import { addFolder, changeFolder, deleteFolder, listFolders, placeMap } from './folders-file';
 import {
@@ -170,7 +169,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
           properties: {
             name: TITLE_RULE,
             parent: PLACE_RULE,
-            color: { type: 'string', nullable: true, pattern: FOLDER_COLOR_PATTERN.source },
+            color: { type: 'string', nullable: true, pattern: COLOR_PATTERN.source },
             image: { type: 'string', nullable: true, pattern: PIN_IMAGE_PATTERN.source },
           },
           additionalProperties: false,

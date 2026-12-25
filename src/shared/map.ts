@@ -35,6 +35,9 @@ export const MIN_OUTLINE_POINTS = 3;
 /** Pictures for pins and folders are named by the server from what is in them. No folders allowed. */
 export const PIN_IMAGE_PATTERN = /^[0-9a-f]{16}\.webp$/;
 
+/** Colors are written like `#c9a35b`: two digits each for red, green and blue. */
+export const COLOR_PATTERN = /^#[0-9a-f]{6}$/;
+
 export function isPinImageName(text: string): boolean {
   return PIN_IMAGE_PATTERN.test(text);
 }
@@ -60,6 +63,10 @@ export const areaSchema = z.discriminatedUnion('shape', [
     shape: z.literal('outline'),
     /** The corners, in the order they were drawn. The last one joins up with the first. */
     points: z.array(pointSchema).min(MIN_OUTLINE_POINTS, 'An outline needs 3 points or more.'),
+    /** The DM's own color. Left out for the standard one. */
+    color: z.string().regex(COLOR_PATTERN, 'That is not a color.').optional(),
+    /** How strong the shading is, from 0 (see-through) to 1 (solid). Left out for standard. */
+    shading: z.number().min(0).max(1).optional(),
   }),
   z.object({
     ...areaBasics,
@@ -73,6 +80,9 @@ export const areaSchema = z.discriminatedUnion('shape', [
 ]);
 
 export type Area = z.infer<typeof areaSchema>;
+
+/** The parts of an outline that the DM can restyle. */
+export type AreaLook = Pick<Extract<Area, { shape: 'outline' }>, 'color' | 'shading'>;
 
 export const mapSchema = z.object({
   /** Which version of this format the file was written in. */

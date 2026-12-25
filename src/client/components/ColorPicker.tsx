@@ -1,6 +1,7 @@
 /** A row of colors to choose from: the standard one, some that suit the app, or any other. */
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { ApiError } from '../../shared/api';
+import { useSettledChange } from '../settled-change';
 
 const SUGGESTED_COLORS = [
   { name: 'Red', color: '#c8645a' },
@@ -81,17 +82,7 @@ interface AnyColorProps {
 
 /** Opens the computer's own color window. */
 function AnyColor({ current, isChosen, onChoose }: AnyColorProps) {
-  const input = useRef<HTMLInputElement>(null);
-
-  // React's onChange runs for every color the mouse passes over. The browser's own
-  // "change" event waits until the DM has settled on one, so only that one is saved.
-  useEffect(() => {
-    const element = input.current;
-    if (!element) return;
-    const handleChange = () => onChoose(element.value);
-    element.addEventListener('change', handleChange);
-    return () => element.removeEventListener('change', handleChange);
-  }, [onChoose]);
+  const input = useSettledChange(onChoose);
 
   return (
     <label className="color-list__any" data-chosen={isChosen}>
